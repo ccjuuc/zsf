@@ -63,12 +63,15 @@ final class TrendContext {
     }
 
     static History east(JSONObject reply, String secid, String boardName) {
+        return east(reply,secid,boardName,30);
+    }
+    static History east(JSONObject reply, String secid, String boardName, int maxBars) {
         JSONObject d = reply.optJSONObject("data");
         if (reply.optInt("rc", -1) != 0 || d == null
                 || !secid.equals(d.optString("market") + "." + d.optString("code"))
                 || (!boardName.isEmpty() && !boardName.equals(d.optString("name")))) return null;
         JSONArray lines = d.optJSONArray("klines"), rows = new JSONArray();
-        if (lines == null || lines.length() < 6 || lines.length() > 30) return null;
+        if (lines == null || lines.length() < 6 || lines.length() > maxBars) return null;
         for (int i = 0; i < lines.length(); i++) {
             String[] fields = lines.optString(i).split(",", -1);
             if (fields.length != 6) return null;
@@ -78,11 +81,14 @@ final class TrendContext {
     }
 
     static History tencent(JSONObject reply, String symbol, boolean equity) {
+        return tencent(reply,symbol,equity,30);
+    }
+    static History tencent(JSONObject reply, String symbol, boolean equity, int maxBars) {
         JSONObject d = reply.optJSONObject("data");
         JSONObject s = d == null ? null : d.optJSONObject(symbol);
         if (reply.optInt("code", -1) != 0 || s == null) return null;
         JSONArray bars = s.optJSONArray(equity ? "qfqday" : "day");
-        return bars == null || bars.length() < 6 || bars.length() > 30 ? null : new History(bars, "腾讯证券日K线");
+        return bars == null || bars.length() < 6 || bars.length() > maxBars ? null : new History(bars, "腾讯证券日K线");
     }
 
     private static History fetch(String symbol, String secid, String boardName, boolean stock, long deadline)

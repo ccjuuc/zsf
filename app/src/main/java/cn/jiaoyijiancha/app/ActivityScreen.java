@@ -82,7 +82,20 @@ final class ActivityScreen {
     }
 
     static JSONObject load(String code, long now, long deadline) throws JSONException, InterruptedIOException {
-        return orderAssessment(history(code, now, deadline, true), code, now);
+        return load(code,now,deadline,null);
+    }
+
+    static JSONObject load(String code, long now, long deadline, AnchoredVwap.Feed feed) throws JSONException, InterruptedIOException {
+        Series series=decode(history(code,now,deadline,true),code);
+        if (feed!=null) {
+            JSONObject daily=new JSONObject().put("code",code);
+            for (Day day : series.days.values()) {
+                daily.put(day.date,new JSONObject().put("reference",day.reference).put("low",day.low).put("high",day.high)
+                        .put("close",day.close).put("lots",day.volume).put("amount",day.amountYuan));
+            }
+            feed.daily=daily;
+        }
+        return orderAssessment(series,code,now);
     }
 
     static JSONObject unknown(String code, long now) throws JSONException { return measure(null, code, now); }
@@ -156,7 +169,10 @@ final class ActivityScreen {
 
     static JSONObject orderAssessment(JSONObject raw, String code, long now) throws JSONException {
         code = code == null ? "" : code;
-        Series series = decode(raw, code);
+        return orderAssessment(decode(raw,code),code,now);
+    }
+
+    private static JSONObject orderAssessment(Series series, String code, long now) throws JSONException {
         JSONObject out = activity(series, code, now);
         out.put("summary",out.getString("summary")+priorAmountSummary(out));
         return out.put("breakout150", breakout(series, out.getString("asOf"), now));

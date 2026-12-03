@@ -40,7 +40,7 @@ final class ScreenerPayoff {
                               double planTarget, long quoteMs, long nowMs) throws JSONException {
         TrendContext.History history = null;
         if (response != null && !url(symbol).isEmpty()) history = symbol.startsWith("bj")
-                ? TrendContext.east(response, "0." + symbol.substring(2), "") : TrendContext.tencent(response, symbol, true);
+                ? TrendContext.east(response, "0." + symbol.substring(2), "",65) : TrendContext.tencent(response, symbol, true,65);
         JSONObject out = fromLevels(levels(history, last, previousClose, quoteMs, nowMs), entry, planTarget);
         if (history != null) out.put("feedConfirmed", true).put("code",symbol.substring(2));
         return out;
@@ -73,7 +73,7 @@ final class ScreenerPayoff {
         }
         Calendar day = Calendar.getInstance(CN);
         day.setTimeInMillis(TrendContext.parse(expected, "yyyy-MM-dd"));
-        BigDecimal high20 = null, low5 = null, closeSum5 = BigDecimal.ZERO;
+        BigDecimal high20 = null, previousHigh = null, low5 = null, closeSum5 = BigDecimal.ZERO;
         String from = "";
         for (int offset = 0; offset < 20; offset++) {
             JSONArray row = h.bars.optJSONArray(end - offset);
@@ -88,6 +88,7 @@ final class ScreenerPayoff {
             if (offset == (closed ? 1 : 0) && !TrendContext.samePrice(close, BigDecimal.valueOf(previousClose))) return null;
             if (closed && offset == 0 && !TrendContext.samePrice(close, BigDecimal.valueOf(last))) return null;
             high20 = high20 == null ? high : high20.max(high);
+            if (offset > 0) previousHigh = previousHigh == null ? high : previousHigh.max(high);
             if (offset < 5) {
                 low5 = low5 == null ? low : low5.min(low);
                 closeSum5 = closeSum5.add(close);
@@ -110,6 +111,22 @@ final class ScreenerPayoff {
         JSONObject out = new JSONObject().put("high20", high20.doubleValue()).put("low5", low5.doubleValue())
                 .put("ma5",closeSum5.divide(BigDecimal.valueOf(5)).stripTrailingZeros().toPlainString())
                 .put("from", from).put("asOf", expected).put("source", h.source);
+        if (closed && end >= 20 && previousHigh != null) {
+            JSONArray older = h.bars.optJSONArray(end-20);
+            String priorDate = PhoneMarket.iso(day.getTimeInMillis()).substring(0,10);
+            if (older != null && priorDate.equals(older.optString(0))) {
+                BigDecimal o = TrendContext.number(older.optString(1)), c = TrendContext.number(older.optString(2));
+                BigDecimal hi = TrendContext.number(older.optString(3)), lo = TrendContext.number(older.optString(4));
+                BigDecimal vol = TrendContext.number(older.optString(5));
+                if (o != null && c != null && hi != null && lo != null && vol != null && vol.signum()>0
+                        && lo.signum()>0 && hi.compareTo(o.max(c))>=0 && lo.compareTo(o.min(c))<=0) {
+                    BigDecimal resistance = previousHigh.max(hi);
+                    boolean crossed = TrendContext.number(lastRow.optString(3)).compareTo(resistance)>0;
+                    boolean held = TrendContext.number(lastRow.optString(2)).compareTo(resistance)>0;
+                    out.put("breakout20", held ? "held" : crossed ? "failed" : "none");
+                }
+            }
+        }
         if (high60.compareTo(high20) > 0) out.put("high60", high60.doubleValue());
         JSONObject quant = QuantFormulas.evaluate(h.bars, end);
         if (quant != null) out.put("quant", quant);
@@ -127,6 +144,7 @@ final class ScreenerPayoff {
         }
         out.put("from", levels.optString("from")).put("asOf", levels.optString("asOf")).put("source", levels.optString("source"));
         if (levels.has("ma5")) out.put("ma5",levels.get("ma5"));
+        if (levels.has("breakout20")) out.put("breakout20",levels.get("breakout20"));
         if (levels.has("quant")) out.put("quant", levels.getJSONObject("quant"));
         if (!positive(entry)) return unavailable(out, "入场价待确认。");
         BigDecimal e = BigDecimal.valueOf(entry), t = BigDecimal.valueOf(levels.getDouble("high20"));

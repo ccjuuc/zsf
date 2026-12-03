@@ -35,6 +35,7 @@ public final class TzzbHistoryChecks {
         Path dir = Files.createTempDirectory("tzzb-history-checks-");
         try {
             File folder = dir.toFile();
+            verifyArchiveRevision(folder);
             verifyStorage(folder);
             verifyPeriodSource(folder);
         } finally {
@@ -42,6 +43,45 @@ public final class TzzbHistoryChecks {
             Files.delete(dir);
         }
         System.out.println("TzzbHistoryChecks passed");
+    }
+    private static void verifyArchiveRevision(File folder) throws Exception {
+        int[] moves = {0};
+        MobileHistory store = new MobileHistory(null,folder,(from,to) -> {
+            Files.move(from.toPath(),to.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+            if (to.getName().endsWith(".jsonl")) moves[0]++;
+        });
+        String day = "20261202";
+        JSONArray rows = new JSONArray();
+        for (int i=0;i<250;i++) rows.put(row(day,"买入","100").put("remark","example A"));
+        refresh(store,A,false,day,day,rows);
+        File archive = new File(folder,"tzzb-"+A+".jsonl");
+        check(archive.length()>32768 && archive.setLastModified(1600000000000L),"large archive with a distinct revision");
+        String revision = store.tzzbState(A).getString("revision");
+        try (TzzbHistory.Batch stale=store.beginTzzb(B,"测试账本",false,day,day)) {
+            stale.addPage(new JSONArray());
+            refresh(store,A,false,day,day,rows);
+            check(moves[0]==1 && revision.equals(store.tzzbState(A).getString("revision")),
+                    "fully identical repeat retains the same archive and revision");
+            try { stale.commit(); throw new AssertionError("identical refresh failed to fence an older batch"); }
+            catch (ImportIssue expected) { }
+        }
+        refresh(store,B,false,day,day,new JSONArray());
+        refresh(store,A,false,day,day,rows);
+        check(moves[0]==2 && store.tzzbState(A).getBoolean("active") && revision.equals(store.tzzbState(A).getString("revision")),
+                "an unchanged archive still becomes the active account");
+        long length=archive.length();
+        rows.getJSONObject(rows.length()-1).put("remark","example B");
+        refresh(store,A,false,day,day,rows);
+        check(moves[0]==3 && archive.length()==length && !revision.equals(store.tzzbState(A).getString("revision"))
+                && new String(Files.readAllBytes(archive.toPath()),StandardCharsets.UTF_8).contains("example B"),
+                "same-length correction past the first buffer must replace the archive");
+        try (TzzbHistory.Batch renamed=store.beginTzzb(A,"复核账本",false,day,day)) {
+            renamed.addPage(rows);
+            renamed.commit();
+        }
+        check(moves[0]==4 && archive.length()==length && "复核账本".equals(store.tzzbState(A).getString("label")),
+                "same-length header change must replace the archive");
+        store.clear();
     }
     private static void verifyPeriodSource(File folder) throws Exception {
         Path notes = new File(folder, "notebook.jsonl").toPath();

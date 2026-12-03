@@ -20,12 +20,16 @@ public final class TzzbHabitsChecks {
         JSONObject result=calc(sell+add+buy,empty), all=result.getJSONObject("all");
         assert all.getInt("rounds")==1 && all.getLong("gross")==-300 && all.getInt("downAddRounds")==1;
         assert all.getLong("meanLoss")==-300 && all.isNull("meanWin");
+        JSONObject attributed=result.getJSONArray("attributionRounds").getJSONObject(0);
+        assert attributed.getLong("grossCents")==-30000 && attributed.getJSONArray("days").length()==3;
+        assert attributed.getJSONArray("days").getJSONArray(0).getDouble(5)==10;
         assert calc(sell+add+buy+row("2026-10-20","卖出",100,7),empty).getInt("excludedFills")==1;
         assert "unavailable".equals(calc(sell+add+buy+row("2026-10-20","入账",100,7),empty).getString("state"));
         assert "unavailable".equals(calc(buy,empty).getString("state"));
         String credited=row("2026-11-01","入账",200,1.6);
         String funding=new JSONObject(row("2026-10-29","转出",200,1.6)).put("entryCost",320).toString()+"\n";
         JSONObject special=calc(funding+credited+sell,empty).getJSONArray("transferCandidates").getJSONObject(0);
+        assert calc(funding+credited+sell,empty).getJSONArray("attributionRounds").length()==0;
         assert special.getString("startDate").equals("2026-10-29") && special.getDouble("proceeds")==1600
                 && special.getDouble("cost")==320 && special.getDouble("paidCost")==320 && special.isNull("fees");
         assert "unavailable".equals(calc(credited+credited+sell,empty).getString("state"));

@@ -29,6 +29,11 @@ final class IntradayVolume {
 
     static JSONObject lookup(String code, JSONObject quote, JSONObject sector, long now)
             throws JSONException, InterruptedIOException {
+        return lookup(code, quote, sector, now, null);
+    }
+
+    static JSONObject lookup(String code, JSONObject quote, JSONObject sector, long now, AnchoredVwap.Feed feed)
+            throws JSONException, InterruptedIOException {
         final String symbol;
         try { symbol = PhoneMarket.symbol(code); }
         catch (IOException e) { return unavailable("", "不支持该市场分时量。"); }
@@ -64,8 +69,9 @@ final class IntradayVolume {
             for (int i = 0; i < keys.length; i++) {
                 final String id = ids[i], name = names[i];
                 final String alternate = i == 0 ? index : i == 2 ? symbol : "";
+                final AnchoredVwap.Feed stockFeed = i == 2 ? feed : null;
                 final int bar = end;
-                probes.add(() -> probe(id, alternate, name, date, priorDate, bar, deadline));
+                probes.add(() -> probe(id, alternate, name, date, priorDate, bar, deadline, stockFeed));
             }
             List<Future<Sample>> results = pool.invokeAll(probes, Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
             PriorRally.Tape[] previous = new PriorRally.Tape[keys.length];
@@ -94,12 +100,13 @@ final class IntradayVolume {
         Sample(JSONObject volume, PriorRally.Tape prior) { this.volume = volume; this.prior = prior; }
     }
 
-    private static Sample probe(String id, String symbol, String name, String date, String priorDate, int end, long deadline)
+    private static Sample probe(String id, String symbol, String name, String date, String priorDate, int end, long deadline, AnchoredVwap.Feed feed)
             throws JSONException, InterruptedIOException {
         if (id.isEmpty()) return new Sample(unavailable(name, "未核实行业板块代码。"), null);
         PriorRally.Tape prior = null;
         if (symbol.startsWith("sh") || symbol.startsWith("sz")) {
             JSONObject raw = TencentMinutes.fetch(symbol, id, deadline);
+            if (feed != null) { feed.symbol = symbol; feed.raw = raw; }
             prior = TencentMinutes.prior(raw, symbol, id, priorDate);
             JSONObject volume = TencentMinutes.fromResponse(raw, symbol, id, name, date, end);
             if (volume.optBoolean("available")) return new Sample(volume, prior);

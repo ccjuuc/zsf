@@ -350,6 +350,9 @@ public final class DirectReview {
                 ReviewEnvironment environment = ReviewEnvironment.read(market.getString("code"),
                         buy, market, System.currentTimeMillis(), monthly, monthlySnapshot, screenshot);
                 checkCancelled();
+                long observedAt = System.currentTimeMillis();
+                AnchoredVwap.observe(appContext, environment.marketRadar, observedAt);
+                JSONObject orderMarketMetrics = OrderMarketMetrics.evaluate(appContext, code, monthlySnapshot, environment, market, observedAt);
                 JSONObject buyingPattern = buy ? SectorBuyingPattern.evaluate(market.getString("code"), market.getString("name"),
                         history, environment.sector, System.currentTimeMillis()) : null;
                 String sectorBuyingSummary = buyingPattern == null ? null : buyingPattern.optString("summary", null);
@@ -386,7 +389,7 @@ public final class DirectReview {
                 JSONObject meta = new JSONObject().put("model", result.optString("model", reviewModel))
                         .put("monthlyLinkage", monthly)
                         .put("marketName", market.getString("name")).put("marketPrice", market.getDouble("last"))
-                        .put("orderComparison",comparison)
+                        .put("orderComparison",comparison).put("orderMarketMetrics",orderMarketMetrics)
                         .put("tradePoint", TradePoint.evaluate(input, advice.optJSONObject("strategy"), reportedAt, expired))
                         .put("marketRadar", ReviewEnvironment.radarAt(environment.marketRadar, reportedAt))
                         .put("orderPayoff", TradeStrategy.payoffForReport(input, advice, expired))

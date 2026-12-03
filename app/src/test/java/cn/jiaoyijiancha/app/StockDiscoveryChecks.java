@@ -39,6 +39,11 @@ public final class StockDiscoveryChecks {
         check("600003".equals(profiles.getJSONObject(3).getJSONArray("rows").getJSONObject(0).getString("code")));
         check(profiles.getJSONObject(3).getJSONArray("rows").getJSONObject(0).getInt("rps5") == 0);
         check(!out.toString().contains("600010") && !out.toString().contains("600006"));
+        Map<String,JSONObject> panel = StockDiscovery.breakoutPanel(out,groups);
+        check(panel.size()==5 && panel.containsKey("600004") && !panel.containsKey("600006") && !panel.containsKey("600010"));
+        check(out.getJSONArray("sectors").getJSONObject(0).getJSONObject("breakouts").getInt("asked")==5);
+        check(!StockDiscovery.breakoutWindow("2026-11-30",TrendContext.parse("2026-11-30 15:29","yyyy-MM-dd HH:mm")));
+        check(StockDiscovery.breakoutWindow("2026-11-30",TrendContext.parse("2026-11-30 15:30","yyyy-MM-dd HH:mm")));
         JSONObject candidate=sample.get("600001");
         JSONObject levels=new JSONObject().put("high20",12).put("low5",9);
         JSONObject payoff=ScreenerPayoff.fromLevels(levels,10,Double.NaN);

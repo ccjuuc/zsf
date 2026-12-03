@@ -40,6 +40,23 @@ final class TzzbHistory {
     private static BufferedWriter writer(OutputStream out) {
         return new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
     }
+    private static boolean sameArchive(File previous, File staged) throws IOException {
+        long length = staged.length();
+        if (!previous.isFile() || previous.length() != length) return false;
+        try (DataInputStream old = new DataInputStream(new FileInputStream(previous));
+             DataInputStream fresh = new DataInputStream(new FileInputStream(staged))) {
+            byte[] a = new byte[32768], b = new byte[32768];
+            for (long left = length; left > 0;) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("账本同步已取消。");
+                int n = (int)Math.min(left,a.length);
+                old.readFully(a,0,n);
+                fresh.readFully(b,0,n);
+                for (int i=0;i<n;i++) if (a[i]!=b[i]) return false;
+                left -= n;
+            }
+            return old.read()==-1 && fresh.read()==-1;
+        }
+    }
     private static JSONObject firstLine(File file) throws Exception {
         if (!file.exists()) return new JSONObject();
         try (BufferedReader in = reader(file)) { return new JSONObject(in.readLine()); }
@@ -235,7 +252,7 @@ final class TzzbHistory {
                     if (MobileHistory.generation != epoch || Thread.currentThread().isInterrupted())
                         throw new ImportIssue("同步期间记录来源发生变化或任务已取消，请重试。");
                     JSONObject selected = firstLine(selection);
-                    replace.move(staged, previous);
+                    if (!sameArchive(previous,staged)) replace.move(staged, previous);
                     if (!key.equals(selected.optString("key")) || !selected.optBoolean("active")) select(key, true);
                     MobileHistory.generation++;
                 }

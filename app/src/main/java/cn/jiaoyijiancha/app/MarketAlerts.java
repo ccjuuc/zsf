@@ -42,6 +42,7 @@ final class MarketAlerts {
         long stamp = MarketAlertPolicy.quoteTime(snapshot);
         SharedPreferences cache = cache(context);
         if (stamp <= 0 || "unavailable".equals(snapshot.optString("state")) || stamp < cache.getLong("stamp", 0)) return;
+        AnchoredVwap.observe(context, snapshot, System.currentTimeMillis());
         cache.edit().putLong("stamp", stamp).putString("snapshot", snapshot.toString()).apply();
     }
 

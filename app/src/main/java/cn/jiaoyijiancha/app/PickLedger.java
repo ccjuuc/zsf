@@ -111,8 +111,15 @@ final class PickLedger {
             JSONObject frozen = new JSONObject(scan.toString());
             frozen.remove("aiPick");
             frozen.put("frozenAtMs", now);
-            if (existing == null) book.put(new JSONObject().put("screen", frozen));
-            else book.put(book.length()-1, new JSONObject().put("screen", frozen));
+            Object verified = frozen.remove("ageVerifiedCodes");
+            JSONObject previous = row(book,PickSignalStudy.previousSession(date));
+            PickSignalStudy.annotate(frozen,previous);
+            // Only the immediately preceding scan needs its per-stock observation proof for a future first signal.
+            if (book.length()>0) book.getJSONObject(book.length()-1).remove("ageVerifiedCodes");
+            JSONObject entry = new JSONObject().put("screen",frozen);
+            if (verified instanceof String) entry.put("ageVerifiedCodes",verified);
+            if (existing == null) book.put(entry);
+            else book.put(book.length()-1,entry);
             if (book.length() > KEEP) book.remove(0);
             storage.save(book.toString());
             return frozen;
@@ -171,7 +178,7 @@ final class PickLedger {
         }
         return out;
     }
-    private static boolean finalState(JSONObject result) {
+    static boolean finalState(JSONObject result) {
         String s = result.optString("state");
         return s.equals("ok") || s.equals("excluded") || s.equals("unselected");
     }
@@ -181,6 +188,7 @@ final class PickLedger {
             JSONObject g = group(entry,h);
             if (!finalState(g.getJSONObject("rule")) || !finalState(g.getJSONObject("ai"))) return false;
         }
+        for (int h : PickSignalStudy.HORIZONS) if (!PickSignalStudy.settled(entry,h)) return false;
         return true;
     }
     /** Call on a background executor. Each refresh budgets time across at most three unfinished dates. */
@@ -227,13 +235,29 @@ final class PickLedger {
                         if (!finalState(merged.getJSONObject(side))) merged.put(side,calculated.getJSONObject(side));
                     target.put("h"+h, merged);
                 }
+                for (int h : PickSignalStudy.HORIZONS) {
+                    JSONObject fresh = entry.optJSONObject("cohort"+h);
+                    if (fresh == null) continue;
+                    JSONObject saved = target.optJSONObject("cohort"+h);
+                    if (saved == null) saved = new JSONObject();
+                    for (Iterator<String> it = fresh.keys(); it.hasNext();) {
+                        String code = it.next();
+                        if (!saved.has(code) || !finalState(saved.getJSONObject(code))) saved.put(code,fresh.get(code));
+                    }
+                    target.put("cohort"+h,saved);
+                }
                 long retry = now + 30*MINUTE;
-                JSONObject one = group(target,1);
-                if (finalState(one.getJSONObject("rule")) && finalState(one.getJSONObject("ai"))) {
-                    Calendar fifth = calendar(TrendContext.parse(date,"yyyy-MM-dd"));
-                    for (int session = 0; session < 5; session++)
-                        do { fifth.add(Calendar.DATE,1); } while (!PhoneMarket.session(fifth));
-                    retry = Math.max(retry,fifth.getTimeInMillis()+930*MINUTE);
+                for (int h : PickSignalStudy.HORIZONS) {
+                    boolean complete = PickSignalStudy.settled(target,h);
+                    if (h != 3) {
+                        JSONObject g = group(target,h);
+                        complete &= finalState(g.getJSONObject("rule")) && finalState(g.getJSONObject("ai"));
+                    }
+                    if (complete) continue;
+                    Calendar next = calendar(TrendContext.parse(date,"yyyy-MM-dd"));
+                    for (int j = 0; j < h; j++) do { next.add(Calendar.DATE,1); } while (!PhoneMarket.session(next));
+                    retry = Math.max(retry,next.getTimeInMillis()+930*MINUTE);
+                    break;
                 }
                 target.put("retryAtMs",retry);
                 storage.save(latest.toString());
@@ -270,6 +294,19 @@ final class PickLedger {
             instruments.put(pick.getString("code"),"");
         }
         boolean due = false;
+        JSONArray studied = PickSignalStudy.picks(entry);
+        for (int h : PickSignalStudy.HORIZONS) {
+            if (sessions.size() < h || PickSignalStudy.settled(entry,h)) continue;
+            due = true;
+            JSONObject results = entry.optJSONObject("cohort"+h);
+            for (int i = 0; i < studied.length(); i++) {
+                JSONObject pick = studied.getJSONObject(i);
+                String code = pick.getString("code");
+                if (results != null && results.has(code) && finalState(results.getJSONObject(code))) continue;
+                instruments.put(pick.getString("sectorCode"),pick.getString("sectorName"));
+                instruments.put(code,"");
+            }
+        }
         for (int h : HORIZONS) {
             JSONObject g = group(entry,h);
             if (sessions.size() >= h && (!finalState(g.getJSONObject("rule")) || !finalState(g.getJSONObject("ai")))) due = true;
@@ -278,7 +315,7 @@ final class PickLedger {
             List<Callable<JSONObject>> tasks = new ArrayList<>();
             for (Map.Entry<String,String> request : instruments.entrySet())
                 tasks.add(() -> prices.bars(request.getKey(),request.getValue(),date,end,deadline));
-            ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
+            ExecutorService pool = Executors.newFixedThreadPool(Math.min(6,tasks.size()));
             try {
                 JSONObject[] result = MarketRadar.fetchTasks(pool,deadline,tasks);
                 int i = 0;
@@ -325,11 +362,28 @@ final class PickLedger {
             }
             entry.put("h"+h,g);
         }
+        if (studied != null) for (int h : PickSignalStudy.HORIZONS) {
+            JSONObject outcomes = entry.optJSONObject("cohort"+h);
+            if (outcomes == null) outcomes = new JSONObject();
+            for (int i=0;i<studied.length();i++) {
+                JSONObject pick = studied.getJSONObject(i);
+                String code = pick.getString("code");
+                if (outcomes.has(code) && finalState(outcomes.getJSONObject(code))) continue;
+                JSONObject value;
+                if (sessions.size() >= h)
+                    value = mark(cache.get(code),cache.get(pick.getString("sectorCode")),code,sessions.subList(0,h));
+                else if (indexGap || !index.has(date) || !index.has(end))
+                    value = state("missing","交易日日线待核实");
+                else value = state("pending","待第"+h+"个交易日收盘");
+                outcomes.put(code,value);
+            }
+            entry.put("cohort"+h,outcomes);
+        }
     }
     static JSONObject mark(JSONObject prices, JSONObject board, String code, List<String> dates) throws JSONException {
         String start = dates.get(0), end = dates.get(dates.size()-1);
         boolean cash = "WAIT".equals(code);
-        JSONArray first = cash ? null : prices.optJSONArray(start);
+        JSONArray first = cash || prices == null ? null : prices.optJSONArray(start);
         if (!cash) {
             if (first == null) return state("missing","入场日日K缺失或停牌，无法确认成交");
             double open=first.optDouble(0), close=first.optDouble(1), high=first.optDouble(2), low=first.optDouble(3), ref=first.optDouble(4);
@@ -341,11 +395,16 @@ final class PickLedger {
             } else if (possibleLimit(code,start,first)) return state("missing","入场日实际涨停价待核实").put("from",start);
         }
         double prev = Double.NaN;
+        double minLow = cash ? 0 : first.getDouble(0);
         for (String date : dates) {
-            if (board.optJSONArray(date) == null) return state("missing","同期行业日K待核实");
+            if (board == null || board.optJSONArray(date) == null || !(board.getJSONArray(date).optDouble(1)>0)) return state("missing","同期行业日K待核实");
             if (!cash) {
                 JSONArray d = prices.optJSONArray(date);
                 if (d == null) return state("missing","期间日K缺失或停牌，待核实");
+                double open=d.optDouble(0), close=d.optDouble(1), high=d.optDouble(2), low=d.optDouble(3);
+                if (!(low>0 && low<=Math.min(open,close) && high>=Math.max(open,close) && d.optDouble(4)>0))
+                    return state("missing","期间开高低收或参考昨收待核实");
+                minLow = Math.min(minLow, low);
                 if (!Double.isNaN(prev) && Math.abs(prev - d.optDouble(4)) > 0.00001)
                     return state("excluded","除权或参考昨收变更，复权口径未核实");
                 prev = d.getDouble(1);
@@ -356,7 +415,8 @@ final class PickLedger {
         double sector = (board.getJSONArray(end).getDouble(1) / board.getJSONArray(start).getDouble(0) - 1) * 100;
         double pct = cash ? 0 : (prev / first.getDouble(0) - 1) * 100;
         return state("ok",cash ? "现金观望" : "收盘估值").put("from",start).put("through",end)
-                .put("pct",pct).put("industryPct",sector).put("excessPct",pct-sector);
+                .put("pct",pct).put("industryPct",sector).put("excessPct",pct-sector)
+                .put("adversePct",cash ? 0 : (minLow/first.getDouble(0)-1)*100);
     }
 
     // Numeric limits identify ambiguous candles only. A positive exclusion needs the dated, published limit.
@@ -416,6 +476,7 @@ final class PickLedger {
         JSONObject out = new JSONObject();
         for (int j = 0; j < HORIZONS.length; j++) out.put(String.valueOf(HORIZONS[j]),new JSONObject()
                 .put("pairedN",stats[j][0].n).put("rule",stats[j][0].json()).put("ai",stats[j][1].json()));
-        return new JSONObject().put("days",rows.length()).put("rows",rows).put("stats",out);
+        return new JSONObject().put("days",rows.length()).put("rows",rows).put("stats",out)
+                .put("signalStudy",PickSignalStudy.stats(book));
     }
 }

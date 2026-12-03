@@ -19,18 +19,20 @@ final class DecisionJournal extends SQLiteOpenHelper {
         return instance;
     }
 
-    private DecisionJournal(Context context) { super(context, "review-journal.db", null, 2); }
+    private DecisionJournal(Context context) { super(context, "review-journal.db", null, 3); }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE decisions (id INTEGER PRIMARY KEY, report TEXT NOT NULL,"
                 + " execution TEXT NOT NULL DEFAULT '待核对', fillShares INTEGER, fillTiming TEXT)");
+        ScreenshotOutcomeStore.create(db);
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion == 1 && newVersion == 2) {
+        if (oldVersion < 2) {
             db.execSQL("ALTER TABLE decisions ADD COLUMN fillShares INTEGER");
             db.execSQL("ALTER TABLE decisions ADD COLUMN fillTiming TEXT");
-        } else throw new IllegalStateException("Unsupported journal version");
+        }
+        if (oldVersion < 3) ScreenshotOutcomeStore.create(db);
     }
 
     void record(JSONObject result, JSONObject order) throws JSONException {
@@ -70,7 +72,15 @@ final class DecisionJournal extends SQLiteOpenHelper {
         }
         ContentValues values = new ContentValues();
         values.put("report", entry.toString());
-        getWritableDatabase().insertOrThrow("decisions", null, values);
+        long now = System.currentTimeMillis();
+        JSONObject snapshot = ScreenshotOutcomes.freeze(meta, entry, order, now);
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long id = db.insertOrThrow("decisions", null, values);
+            if (snapshot != null) ScreenshotOutcomeStore.add(db, id, snapshot);
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
     }
 
     static String shanghaiDate(String stamp) {

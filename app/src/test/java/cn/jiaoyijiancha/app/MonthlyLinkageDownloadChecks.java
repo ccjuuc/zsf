@@ -70,7 +70,7 @@ public final class MonthlyLinkageDownloadChecks {
         } catch (IOException expected) { }
         require(!MonthlyLinkageStore.usable(new JSONObject().put("month", "2026-12"), "2026-11"));
         JSONObject old = new JSONObject().put("month", "2026-11");
-        JSONObject upgraded = new JSONObject().put("month", "2026-11").put("metricVersion", 2);
+        JSONObject upgraded = new JSONObject().put("month", "2026-11").put("metricVersion", MonthlyLinkageMath.METRIC_VERSION);
         JSONObject next = new JSONObject().put("month", "2026-12");
         require(MonthlyLinkageStore.preferSeed(upgraded, old));
         require(MonthlyLinkageStore.preferSeed(upgraded, null));

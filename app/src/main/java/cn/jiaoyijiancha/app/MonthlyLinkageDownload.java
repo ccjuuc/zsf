@@ -303,6 +303,6 @@ final class MonthlyLinkageDownload {
             }
         }
         checkActive();
-        return MonthlyLinkageMath.compute(input);
+        return MonthlyLinkageMath.compute(input).put("observedAtMs",System.currentTimeMillis());
     }
 }

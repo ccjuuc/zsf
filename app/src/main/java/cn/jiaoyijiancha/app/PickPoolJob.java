@@ -72,6 +72,9 @@ public final class PickPoolJob extends JobService {
             } catch (Exception unavailable) { ok = false; }
             try { if (!Thread.currentThread().isInterrupted()) ledger.settle(System.currentTimeMillis()); }
             catch (Exception unavailable) { ok = false; }
+            try {
+                if (!Thread.currentThread().isInterrupted()) ScreenshotOutcomeStore.refresh(DecisionJournal.open(this),System.currentTimeMillis());
+            } catch (Exception unavailable) { ok = false; }
             boolean complete = ok;
             main.post(() -> {
                 if (running!=params) return;

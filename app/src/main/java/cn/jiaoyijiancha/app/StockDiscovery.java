@@ -16,7 +16,7 @@ import java.util.concurrent.ExecutorService;
 
 /** Cross-sectional research using one completed close. Research ranks never authorize an order. */
 final class StockDiscovery {
-    static final int ENTRY_VERSION = 2;
+    static final int ENTRY_VERSION = 3;
     private static final int PROFILE_LIMIT = 15, SECTOR_LIMIT = 5;
 
     private static final class Row {
@@ -190,9 +190,48 @@ final class StockDiscovery {
         sample.put(row.getString("code"),row);
     }
 
-    static void checkEntries(JSONObject discovery,Map<String,JSONObject> sample,Set<String> alreadyActive,
+    /** A capped, code-spaced panel avoids measuring only the stocks that already passed a momentum filter. */
+    static Map<String,JSONObject> breakoutPanel(JSONObject discovery,Map<String,CloseScreen.Group> groups) throws JSONException {
+        Map<String,JSONObject> panel = new java.util.LinkedHashMap<>();
+        JSONArray sectors = discovery.getJSONArray("sectors");
+        for (int i=0;i<Math.min(2,sectors.length());i++) {
+            JSONObject sector = sectors.getJSONObject(i);
+            CloseScreen.Group group = groups.get(sector.getString("sectorCode"));
+            List<JSONObject> regulars = new ArrayList<>();
+            for (JSONObject quote : group.quotes) if (regular(quote)) regulars.add(quote);
+            Collections.sort(regulars, (a,b) -> a.optString("code").compareTo(b.optString("code")));
+            int size = Math.min(8,regulars.size());
+            for (int j=0;j<size;j++) {
+                JSONObject q = regulars.get((2*j+1)*regulars.size()/(2*size));
+                String code = q.getString("code");
+                panel.put(code,new JSONObject().put("code",code).put("sectorCode",group.code)
+                        .put("close",q.getDouble("close")).put("previousClose",q.getDouble("previousClose")));
+            }
+            sector.put("breakouts",new JSONObject().put("date",discovery.getString("date"))
+                    .put("method","panel").put("asked",size).put("eligible",regulars.size()).put("verified",0).put("crossed",0).put("held",0));
+        }
+        return panel;
+    }
+
+    static void checkEntries(JSONObject discovery,Map<String,JSONObject> sample,Map<String,JSONObject> panel,Set<String> alreadyActive,
                              ExecutorService pool,long at,long deadline) throws Exception {
-        List<JSONObject> rows = new ArrayList<>(sample.values());
+        boolean settled = breakoutWindow(discovery.getString("date"),System.currentTimeMillis());
+        // Interleave a small industry panel with entry candidates within the same request/time budget.
+        Map<String,JSONObject> union = new java.util.LinkedHashMap<>();
+        java.util.Iterator<JSONObject> extra = settled ? panel.values().iterator() : Collections.<JSONObject>emptyList().iterator();
+        for (JSONObject row : sample.values()) {
+            if ((union.size()%3)==0 && extra.hasNext()) {
+                JSONObject p = extra.next();
+                String code = p.getString("code");
+                union.put(code,sample.containsKey(code) ? sample.get(code) : p);
+            }
+            union.put(row.getString("code"),row);
+        }
+        while (extra.hasNext()) {
+            JSONObject p = extra.next();
+            if (!union.containsKey(p.getString("code"))) union.put(p.getString("code"),p);
+        }
+        List<JSONObject> rows = new ArrayList<>(union.values());
         List<Callable<JSONObject>> jobs = new ArrayList<>();
         for (JSONObject row : rows) jobs.add(() -> {
             String code = row.getString("code"), symbol = PhoneMarket.symbol(code);
@@ -200,19 +239,43 @@ final class StockDiscovery {
             HistoricalQuoteCache.observe(symbol,close,previous,at,System.currentTimeMillis());
             JSONObject raw = SectorMembers.read(ScreenerPayoff.url(symbol, 65),deadline);
             JSONObject payoff = ScreenerPayoff.measure(raw,symbol,close,previous,at,at);
+            boolean entry = sample.containsKey(code);
+            if (!entry) return new JSONObject().put("breakout20",payoff.optString("breakout20"));
             String activity = "unknown";
             if (row.optBoolean("entryEligible") && payoff.optBoolean("qualified")) {
                 activity = alreadyActive.contains(code) || CloseScreen.dailyActivity(row) ? "pass"
                         : ActivityScreen.measure(ActivityScreen.history(code,at,deadline),code,at).optString("state","unknown");
             }
-            return priceVerdict(row,payoff,activity);
+            return priceVerdict(row,payoff,activity).put("breakout20",payoff.optString("breakout20"));
         });
         JSONObject[] results = MarketRadar.fetchTasks(pool,deadline,jobs);
         JSONObject byCode = new JSONObject();
         List<JSONObject> qualified = new ArrayList<>();
         int pending = 0;
+        Map<String,JSONObject> breakoutGroups = new HashMap<>();
+        JSONArray sectors = discovery.getJSONArray("sectors");
+        for (int i=0;i<sectors.length();i++) {
+            JSONObject s = sectors.getJSONObject(i);
+            if (!s.has("breakouts")) s.put("breakouts",new JSONObject().put("date",discovery.getString("date"))
+                    .put("method","candidates").put("asked",0).put("eligible",s.getInt("count"))
+                    .put("verified",0).put("crossed",0).put("held",0));
+            breakoutGroups.put(s.getString("sectorCode"),s.getJSONObject("breakouts"));
+        }
         for (int i=0;i<rows.size();i++) {
             JSONObject row = rows.get(i), verdict = results[i];
+            String code = row.getString("code");
+            if (panel.containsKey(code)) {
+                JSONObject agg = breakoutGroups.get(panel.get(code).getString("sectorCode"));
+                if (settled) countBreakout(agg,verdict.optString("breakout20"));
+            } else {
+                JSONObject agg = breakoutGroups.get(row.optString("sectorCode"));
+                if (agg != null && "candidates".equals(agg.optString("method"))) {
+                    agg.put("asked",agg.getInt("asked")+1);
+                    if (settled) countBreakout(agg,verdict.optString("breakout20"));
+                }
+            }
+            verdict.remove("breakout20");
+            if (!sample.containsKey(code)) continue;
             if (!verdict.has("state")) verdict = new JSONObject().put("state","unknown").put("note","收盘日线待核");
             String state = verdict.getString("state");
             byCode.put(row.getString("code"),verdict);
@@ -240,10 +303,26 @@ final class StockDiscovery {
         });
         JSONArray display = new JSONArray();
         for (JSONObject row : qualified) display.put(row);
+        int missingPanel = 0;
+        for (JSONObject agg : breakoutGroups.values()) {
+            if ("panel".equals(agg.optString("method"))) missingPanel += agg.getInt("asked")-agg.getInt("verified");
+        }
         discovery.put("entryScreen",new JSONObject().put("date",discovery.getString("date")).put("byCode",byCode)
                 .put("version", ENTRY_VERSION).put("displayLimit",PROFILE_LIMIT)
-                .put("sample",rows.size()).put("pending",pending).put("matched",qualified.size())
+                .put("breakoutSettled",settled).put("breakoutMissing",missingPanel)
+                .put("sample",sample.size()).put("pending",pending).put("matched",qualified.size())
                 .put("checkedAt",System.currentTimeMillis()).put("rows",display));
+    }
+
+    static boolean breakoutWindow(String date,long now) {
+        return date.compareTo(PhoneMarket.lastCompletedDay(now-1_800_000L))<=0;
+    }
+
+    static void countBreakout(JSONObject totals,String state) throws JSONException {
+        if (!"none".equals(state) && !"failed".equals(state) && !"held".equals(state)) return;
+        totals.put("verified",totals.getInt("verified")+1);
+        if (!"none".equals(state)) totals.put("crossed",totals.getInt("crossed")+1);
+        if ("held".equals(state)) totals.put("held",totals.getInt("held")+1);
     }
 
     static JSONObject priceVerdict(JSONObject row,JSONObject p,String activity) throws JSONException {

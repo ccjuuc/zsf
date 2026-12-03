@@ -19,7 +19,8 @@ public final class PickLedgerChecks {
         JSONArray candidates = new JSONArray();
         for (String[] c : new String[][]{{"600000","甲","BK1111","行业甲"},{"000001","乙","BK2222","行业乙"}})
             candidates.put(new JSONObject().put("code",c[0]).put("name",c[1]).put("sectorCode",c[2]).put("sectorName",c[3]));
-        return new JSONObject().put("complete",true).put("date",day).put("asOf",day+"T15:00:00+08:00").put("candidates",candidates);
+        return new JSONObject().put("complete",true).put("date",day).put("asOf",day+"T15:00:00+08:00")
+                .put("ageRoster","2026-10-30").put("ageVerifiedCodes","|600000|000001|").put("candidates",candidates);
     }
     private static class Data implements PickLedger.Prices {
         boolean missingSector,closeOnly;
@@ -54,6 +55,23 @@ public final class PickLedgerChecks {
         check(!book.record(scan(day).put("poolPending",true),friday).has("frozenAtMs"),"incomplete coverage");
         check(!book.record(scan(day).put("asOf",DAYS[1]+"T15:00:00+08:00"),friday).has("frozenAtMs"),"future asOf");
         JSONObject frozen=book.record(scan(day),friday);
+        check("unknown".equals(frozen.getJSONArray("candidates").getJSONObject(0).getString("signalAge")),"cold start is not a first signal");
+        PickLedger ages = new PickLedger(new Memory(),data);
+        ages.record(scan(day).put("candidates",new JSONArray()),friday);
+        for (int i=1;i<=3;i++) {
+            JSONObject s = ages.record(scan(DAYS[i]),time(DAYS[i],"16:00"));
+            check(new String[]{"","first","second","third"}[i].equals(s.getJSONArray("candidates").getJSONObject(0).getString("signalAge")),"confirmed streak "+i);
+        }
+        check("unknown".equals(ages.record(scan(DAYS[5]),time(DAYS[5],"16:00")).getJSONArray("candidates").getJSONObject(0)
+                .getString("signalAge")),"unobserved market day breaks evidence of first/repeat");
+        PickLedger partial = new PickLedger(new Memory(),data);
+        partial.record(scan(day).put("ageVerifiedCodes","|000001|").put("candidates",new JSONArray()),friday);
+        JSONObject next = partial.record(scan(DAYS[1]),time(DAYS[1],"16:00"));
+        check("unknown".equals(next.getJSONArray("candidates").getJSONObject(0).getString("signalAge"))
+                && "first".equals(next.getJSONArray("candidates").getJSONObject(1).getString("signalAge")),
+                "a stock missing its own previous quote is not a proven first signal");
+        JSONObject changed = partial.record(scan(DAYS[2]).put("ageRoster","2026-11-23"),time(DAYS[2],"16:00"));
+        check("unknown".equals(changed.getJSONArray("candidates").getJSONObject(1).getString("signalAge")),"changed universe prevents a false repeat");
         check(PickLedger.reviewable(frozen,auction-1) && !PickLedger.reviewable(frozen,auction),"reviewable window");
         check(book.record(scan(day).put("candidates",new JSONArray()),auction).getJSONArray("candidates").length()==2,"immutable shortlist");
         boolean rejected=false;
@@ -78,6 +96,38 @@ public final class PickLedgerChecks {
         data.closeOnly=true;
         new PickLedger(memory,data).settle(time(DAYS[5],"16:00"));
         near(stats(book,5,"rule").getDouble("meanPct"),(95.0/105-1)*100);
+        JSONObject study = book.history().getJSONObject("signalStudy");
+        for (int horizon : new int[]{1,3,5}) {
+            JSONObject cohort = study.getJSONObject(String.valueOf(horizon)).getJSONObject("unknown/unknown");
+            check(cohort.getInt("n")==2 && cohort.getInt("days")==1 && cohort.getDouble("adverse")<0,"all frozen candidates including rule runner-up at "+horizon);
+        }
+        near(study.getJSONObject("3").getJSONObject("unknown/unknown").getDouble("excess"),
+                100.0*((97-108)+(109-111))/(2*105));
+        near(study.getJSONObject("3").getJSONObject("unknown/unknown").getDouble("adverse"),
+                100.0*((96-105)+(104-105))/(2*105));
+        boolean[] suspended = {true};
+        Data gaps = new Data() {
+            public JSONObject bars(String id,String name,String from,String through,long deadline) throws org.json.JSONException {
+                JSONObject values = super.bars(id,name,from,through,deadline);
+                if (id.equals("600000") && values.has(DAYS[1]))
+                    values.getJSONArray(DAYS[1]).put(0,110).put(2,110).put(5,110).put(6,90);
+                if (id.equals("000001") && values.has(DAYS[2])) {
+                    if (suspended[0]) values.remove(DAYS[2]);
+                    else values.getJSONArray(DAYS[2]).put(4,91);
+                }
+                return values;
+            }
+        };
+        PickLedger halted = new PickLedger(new Memory(),gaps);
+        halted.record(scan(day),friday);
+        halted.settle(time(DAYS[5],"16:00"));
+        JSONObject unavailable = halted.history().getJSONObject("signalStudy").getJSONObject("3").getJSONObject("unknown/unknown");
+        check(unavailable.getInt("excluded")==1 && unavailable.getInt("missing")==1 && !unavailable.has("excess"),
+                "an entry limit and a suspended/missing bar cannot contribute simulated outcomes");
+        suspended[0]=false;
+        halted.settle(time(DAYS[5],"16:31"));
+        JSONObject corporate = halted.history().getJSONObject("signalStudy").getJSONObject("3").getJSONObject("unknown/unknown");
+        check(corporate.getInt("excluded")==2 && corporate.getInt("n")==0,"post-entry reference reset excludes the unadjusted return");
         int count=book.history().getInt("days"); book.settle(time(DAYS[5],"18:00"));
         check(book.history().getInt("days")==count && stats(book,5,"rule").getInt("n")==1,"repeated settlement");
         data.closeOnly=false;

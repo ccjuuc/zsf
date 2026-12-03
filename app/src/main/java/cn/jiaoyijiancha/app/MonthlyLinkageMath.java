@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 /** Same estimator for bundled data and the monthly on-device refresh. Returns are in percent. */
 final class MonthlyLinkageMath {
-    static final int METRIC_VERSION = 2;
+    static final int METRIC_VERSION = 3;
     static final int MIN_MARKET_DOWN = 12;
     private static final int WINDOW = 60, MIN_DAYS = 48, MIN_HALF = 22;
     private static final double STRONG = 0.45, HALF_STRONG = 0.20;
@@ -183,6 +183,31 @@ final class MonthlyLinkageMath {
 
     private static double rounded(double v) { return Math.round(v*10000)/10000.0; }
 
+    /** Condition on the sign of the reference and compound the matched daily returns in each group. */
+    static JSONObject capture(double[] asset, double[] reference) throws JSONException {
+        int matched = 0;
+        int[] n = new int[2];
+        double[] a = new double[2], b = new double[2];
+        for (int i = 0; i < asset.length; i++) {
+            double x = asset[i], y = reference[i];
+            if (!finite(x) || !finite(y) || x <= -100 || y <= -100) continue;
+            matched++;
+            if (Math.abs(y) < 1e-9) continue;
+            int side = y > 0 ? 0 : 1;
+            n[side]++;
+            a[side] += Math.log1p(x / 100);
+            b[side] += Math.log1p(y / 100);
+        }
+        JSONObject out = new JSONObject().put("matched",matched).put("upN",n[0]).put("downN",n[1]);
+        for (int side=0; side<2; side++) {
+            if (matched < MIN_DAYS || n[side] < 10) continue;
+            double ref = Math.expm1(b[side] / n[side]);
+            if (Math.abs(ref) >= 0.001)
+                out.put(side == 0 ? "upPct" : "downPct",rounded(100 * Math.expm1(a[side] / n[side]) / ref));
+        }
+        return out;
+    }
+
     private static Relation correlate(double[] a, double[] b, double[] market) {
         Moments full = new Moments(), first = new Moments(), last = new Moments();
         int marketDownN = 0, bothDownN = 0;
@@ -244,6 +269,8 @@ final class MonthlyLinkageMath {
         final List<Node> stocks = new ArrayList<>();
         final double[] sums = new double[WINDOW];
         final int[] counts = new int[WINDOW];
+        final double[] captureSums = new double[WINDOW];
+        final int[] captureCounts = new int[WINDOW];
         int members;
         Node node;
         Industry(String id, String name) { this.id = id; this.name = name; }
@@ -263,6 +290,17 @@ final class MonthlyLinkageMath {
                 result[i] = n >= 3 && 5*n >= 3*total ? (sums[i] - (finite(own) ? own : 0)) / n : Double.NaN;
             }
             return result;
+        }
+        double[] captureBasket(Node exclude) {
+            double[] values = new double[WINDOW];
+            int size = members - (exclude == null ? 0 : 1);
+            for (int i=0; i<WINDOW; i++) {
+                double own = exclude == null ? Double.NaN : exclude.values[i];
+                int n = captureCounts[i] - (finite(own) ? 1 : 0);
+                values[i] = n >= 6 && n * 3 >= size * 2
+                        ? (captureSums[i] - (finite(own) ? own : 0)) / n : Double.NaN;
+            }
+            return values;
         }
     }
 
@@ -299,6 +337,9 @@ final class MonthlyLinkageMath {
             if (!group.name.equals(sectorName)) throw new JSONException("行业名称不一致");
             group.members++;
             double[] values = series(item.optJSONObject("returns"), dates);
+            for (int j=0; j<values.length; j++) {
+                if (finite(values[j])) { group.captureCounts[j]++; group.captureSums[j] += values[j]; }
+            }
             if (finite(values[WINDOW - 1])) lastDayStocks++;
             if (count(values) >= MIN_DAYS) group.add(new Node(code, name, values));
         }
@@ -312,9 +353,11 @@ final class MonthlyLinkageMath {
         rankPairs(sectorNodes, market);
         JSONObject stocks = new JSONObject(), sectors = new JSONObject();
         for (Industry group : industries.values()) {
-            sectors.put(group.id, group.node.json().put("size", group.members).put("usable", group.stocks.size()));
+            sectors.put(group.id, group.node.json().put("size", group.members).put("usable", group.stocks.size())
+                    .put("capture",capture(group.captureBasket(null),market)));
             for (Node stock : group.stocks) {
                 JSONObject out = stock.json().put("sector", group.id);
+                out.put("capture",capture(stock.values,group.captureBasket(stock)));
                 if (stock.own != null) out.put("own", stock.own.json());
                 stocks.put(stock.id, out);
             }

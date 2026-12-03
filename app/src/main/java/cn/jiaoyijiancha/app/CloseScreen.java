@@ -117,7 +117,7 @@ final class CloseScreen {
                 if (!priceSample.containsKey(code)) priceSample.put(code,new JSONObject(candidate.toString()));
                 priceSample.get(code).put("entryEligible",true);
             }
-            StockDiscovery.checkEntries(discovery,priceSample,active,workers,signalAt,
+            StockDiscovery.checkEntries(discovery,priceSample,StockDiscovery.breakoutPanel(discovery,groups),active,workers,signalAt,
                     System.nanoTime()+TimeUnit.SECONDS.toNanos(25));
             enrichCandidates(candidates, discovery.optJSONObject("entryScreen"));
             boolean pending = activity.getInt("partial") + activity.getInt("missing") > 0;
@@ -125,7 +125,13 @@ final class CloseScreen {
                     + selected.size() + " 个。历史活跃度通过 " + active.size() + " 只，未通过 " + activity.getInt("blocked")
                     + " 只，记录不全 " + activity.getInt("partial") + " 只，未取得记录 " + activity.getInt("missing")
                     + " 只。名册 " + membership + "。" + (pending ? "待补齐后再确定名单。" : "");
+            StringBuilder observedCodes = new StringBuilder("|");
+            for (Group group : groups.values()) {
+                if (group.quotes.size()<3 || group.quotes.size()*4<group.size*3) continue;
+                for (JSONObject quote : group.quotes) observedCodes.append(quote.getString("code")).append('|');
+            }
             return new JSONObject().put("date",date).put("asOf",date + "T15:00:00+08:00").put("coverage",coverage)
+                    .put("ageVerifiedCodes",observedCodes.toString()).put("ageRoster",membership)
                     .put("benchmark",new JSONObject().put("name","国证A指").put("dayPct",index.getDouble("day"))
                             .put("fiveDayPct",index.getDouble("five")))
                     .put("activityCoverage",activity).put("complete",!pending).put("poolPending",pending).put("candidates",candidates)

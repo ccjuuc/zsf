@@ -273,7 +273,45 @@ final class TzzbSync {
         });
     }
     void listAccounts() { start("正在读取投资账本…", true, this::list); }
-    void clearReviews() { reviews.edit().clear().apply(); }
+    void clearReviews() {
+        reviews.edit().clear().apply();
+        context.getSharedPreferences("exposure-attribution",Context.MODE_PRIVATE).edit().clear().apply();
+        context.getSharedPreferences("legacy-attribution-rounds",Context.MODE_PRIVATE).edit().clear().apply();
+    }
+
+    JSONObject attributionInput() throws Exception {
+        JSONObject h=history.tzzbState("");
+        if (!h.optBoolean("active")) return new JSONObject();
+        String key=h.getString("activeKey"), revision=h.optString("revision");
+        JSONObject out=new JSONObject().put("account",key).put("revision",revision).put("accountLabel",h.optString("label"));
+        String raw=reviews.getString(key,"");
+        if (raw.isEmpty()) return out.put("reason","尚无已核验的普通交易轮次，请在收盘后同步并更新账本盈亏。");
+        JSONObject cached=new JSONObject(raw);
+        if (revision.isEmpty() || !revision.equals(cached.optString("revision")))
+            return out.put("reason","流水版本与已核验的复盘不一致，请在收盘后同步并更新账本盈亏。");
+        JSONArray current=cached.optJSONArray("localAttribution");
+        if (current!=null) return out.put("rounds",current);
+        JSONObject habits=cached.optJSONObject("habits");
+        if (habits==null || !"ready".equals(habits.optString("state"))) return out.put("reason","请在收盘后更新账本盈亏，核对完整持仓轮次。");
+        android.content.SharedPreferences migrated=context.getSharedPreferences("legacy-attribution-rounds",Context.MODE_PRIVATE);
+        JSONObject recovered=new JSONObject(migrated.getString(key,"{}"));
+        if (!revision.equals(recovered.optString("revision")) || !recovered.has("legacyUnresolved")) {
+            try { recovered=history.recoverAttribution(key,revision,habits); }
+            catch (org.json.JSONException | ArithmeticException | NumberFormatException malformedEvidence) { recovered=null; }
+            if (recovered==null) return out.put("reason","旧版复盘与本机流水未能核对，请在收盘后同步并更新账本盈亏。");
+            recovered.put("revision",revision);
+            if (!sameAttributionSource(out)) return new JSONObject();
+            migrated.edit().putString(key,recovered.toString()).apply();
+        }
+        return out.put("rounds",recovered.getJSONArray("rounds")).put("legacyTotal",recovered.getInt("legacyTotal"))
+                .put("legacyUnresolved",recovered.getJSONArray("legacyUnresolved"));
+    }
+
+    boolean sameAttributionSource(JSONObject initial) throws Exception {
+        JSONObject state=history.tzzbState("");
+        return state.optBoolean("active") && initial.optString("account").equals(state.optString("activeKey"))
+                && initial.optString("revision").equals(state.optString("revision"));
+    }
 
     String reviewState() {
         JSONObject out = new JSONObject();
@@ -291,6 +329,7 @@ final class TzzbSync {
                 JSONObject report = new JSONObject(snapshot);
                 out.put("refreshSuggested", !h.optString("revision").equals(report.optString("revision")));
                 report.remove("localTransfers");
+                report.remove("localAttribution");
                 out.put("report", report);
             }
         } catch (Exception ignored) { }
@@ -342,11 +381,14 @@ final class TzzbSync {
                                 && old.optJSONObject("habits") != null && "ready".equals(old.getJSONObject("habits").optString("state"))) {
                             habits = old.getJSONObject("habits");
                             special = old.optJSONArray("localTransfers");
+                            report.put("localAttribution",old.optJSONArray("localAttribution"));
                         }
                     }
                     TzzbPerformance.addTransfers(report, closed, special);
                     if (special != null) report.put("localTransfers", special);
                     habits.remove("transferCandidates");
+                    Object rounds=habits.remove("attributionRounds");
+                    if (rounds instanceof JSONArray) report.put("localAttribution",rounds);
                     report.put("revision",h.getString("revision")).put("habits", habits).put("updatedAt", System.currentTimeMillis());
                     beginCommit();
                     JSONObject current = history.tzzbState("");

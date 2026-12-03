@@ -1145,6 +1145,8 @@
   }
 
   function leaveJournal() {
+    window.ScreenshotOutcomes?.reset();
+    window.ExposureAttribution?.reset();
     closeJournalDetail();
     decisionPages = [];
     decisionMore = false;
@@ -1161,6 +1163,8 @@
   function refreshJournalData() {
     leaveJournal();
     const range = currentJournalRange();
+    window.ScreenshotOutcomes?.open(range.from,range.to);
+    window.ExposureAttribution?.open(range.from,range.to);
     renderJournalPeriodBar(range);
     journalBefore = 0;
     lastJournalOverview = null;
@@ -2418,6 +2422,7 @@
     if (meta.screenshotReview || hasPoint) showTradePoint(sections,meta,order,blocked,expired);
     if (meta.screenshotReview && (meta.orderAlternatives || !rotation)) showOrderAlternatives(sections,data,order,expired,rotation);
     else if (rotation && !expired) showRotation(sections,rotation,false);
+    window.OrderMarketMetrics?.render(sections,meta,order,expired);
     if (meta.journalFailed) addText(sections, 'p', '本机未能保存这次建议，可先记录当前结论。');
     showChecks(sections,checks,expired);
   }
@@ -3025,12 +3030,15 @@
     newShare: newShare, receiveFields: receiveFields, shareFailed: shareFailed, handleBack: handleBack,
     screenshotReviewStarted, screenshotReviewFinished, openMarketRadar, marketRadarResult, marketAlertSettingsChanged, renderMonthlyLinkage,
     pickPoolResult: window.PickPool.receive,
+    screenshotOutcomesResult: window.ScreenshotOutcomes?.receive,
+    exposureAttributionResult: window.ExposureAttribution?.receive,
     journalCoachAiResult, journalPageResult, journalTradesResult, ledgerReviewStateResult: window.AccountReview.stateResult,
     checkDiscovered,
     clear: clearOrder, analysisDone: analysisDone, analysisFailed: analysisFailed, settingsChanged: settingsChanged,
     tzzbChanged: () => {
       if (page === 'rules' || !window.AndroidHost?.requestJournalPage) window.TzzbPanel.render();
       if (page === 'journal') {
+        window.ExposureAttribution?.ledgerChanged();
         if (journalPending?.kind === 'first') accountChangedDuringLoad = true;
         else window.AccountReview.refresh();
       }

@@ -23,6 +23,7 @@ public final class LinkageSeed {
             member.remove("quote");
         }
         JSONObject out = MonthlyLinkageMath.compute(input), coverage = out.getJSONObject("coverage");
+        out.put("observedAtMs",input.optLong("observedAtMs",System.currentTimeMillis()));
         if (coverage.getInt("stocks") < members.length()*0.85 || coverage.getInt("lastDayStocks") < members.length()*0.85
                 || members.length() < 3000 || coverage.getInt("sectors") < 100)
             throw new IllegalStateException("有效样本覆盖不足 " + coverage);

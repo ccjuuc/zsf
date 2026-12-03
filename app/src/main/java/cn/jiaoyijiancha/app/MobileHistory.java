@@ -37,6 +37,28 @@ public final class MobileHistory {
             return cloud.state(key).put("hasImported", header(broker).optInt("count") > 0 || header(notes).optInt("count") > 0);
         }
     }
+
+    JSONObject recoverAttribution(String key,String revision,JSONObject habits) throws Exception {
+        final BufferedReader input;
+        final int epoch;
+        synchronized (COMMIT) {
+            JSONObject state=cloud.state(key);
+            JSONArray ranges=state.optJSONArray("ranges");
+            if (!state.optBoolean("active") || !key.equals(state.optString("activeKey")) || revision.isEmpty() ||
+                    !revision.equals(state.optString("revision")) || ranges==null || ranges.length()!=1 ||
+                    !state.optString("queriedTo").equals(habits.optString("through")) ||
+                    !state.optString("queriedFrom").equals(habits.optString("queriedFrom")) ||
+                    !state.optString("firstFlowDay").equals(habits.optString("firstFlowDay"))) return null;
+            epoch=generation;
+            input=reader(cloud.activeFile(broker));
+        }
+        try (BufferedReader rows=input) {
+            JSONObject header=readHeader(rows);
+            if (header.getInt("count")!=habits.optInt("totalFills",-1) || header.getInt("flowCount")!=habits.optInt("flowCount",-1)) return null;
+            JSONObject recovered=TzzbHabits.recover(rows,habits);
+            synchronized (COMMIT) { return generation==epoch ? recovered : null; }
+        }
+    }
     JSONObject habits(String expectedKey, JSONObject positionSnapshot, String through) throws Exception {
         final BufferedReader input;
         final int observedGeneration;

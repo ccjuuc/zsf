@@ -14,9 +14,13 @@ import java.util.TreeMap;
 final class TzzbHabits {
     private static final class Day {
         long bought, sold, buyAmount, sellAmount;
+        double minPrice=Double.POSITIVE_INFINITY, maxPrice;
         long sellFees;
         boolean feeComplete=true;
         int fills;
+        JSONArray tradeDay(String day) throws Exception {
+            return new JSONArray().put(iso(day)).put(bought).put(sold).put(buyAmount).put(sellAmount).put(minPrice).put(maxPrice);
+        }
     }
     private static final class Stock {
         final TreeMap<String,Day> days = new TreeMap<>();
@@ -122,22 +126,94 @@ final class TzzbHabits {
                 .put("fees",complete?fees/100.0:JSONObject.NULL).put("paidCost",paid==null?JSONObject.NULL:paid.doubleValue());
     }
     private static String iso(String day) {return day.substring(0,4)+"-"+day.substring(4,6)+"-"+day.substring(6);}
-    static JSONObject summarize(BufferedReader rows, JSONObject snapshot, String through) throws Exception {
-        if (through == null || !through.matches("[0-9]{8}") || snapshot == null || !snapshot.optBoolean("complete")
-                || !through.equals(snapshot.optString("asOf")) || snapshot.optJSONArray("holdings") == null)
-            return unavailable("需要同一账本在流水截止日的完整持仓，请在收盘后重新同步再复盘。");
-        Map<String,Long> endPositions;
-        try { endPositions=positions(snapshot); }
-        catch (Exception e) { return unavailable("持仓快照缺少可核实的股份数量。"); }
-        Map<String,Stock> stocks = new HashMap<>();
+    private static String signature(String date,long gross,int fills,boolean downAdd) {
+        return date+"/"+gross+"/"+fills+"/"+downAdd;
+    }
+    private static long cents(JSONObject value,String key) throws Exception {
+        return new BigDecimal(value.get(key).toString()).movePointRight(2).longValueExact();
+    }
+    /** A round already verified by old end positions has to end at a global minimum of cumulative
+     * net share flow: the account held zero then and never held negative shares. A minimum alone
+     * cannot prove a trade round; only a unique exact match to an old verified episode qualifies. */
+    static JSONObject recover(BufferedReader rows,JSONObject habits) throws Exception {
+        String through=habits.optString("through");
+        JSONArray episodes=habits.optJSONArray("episodes");
+        JSONObject all=habits.optJSONObject("all");
+        if (!"ready".equals(habits.optString("state")) || !through.matches("[0-9]{8}") ||
+                episodes==null || all==null || all.optInt("rounds",-1)!=episodes.length()) return null;
+        Flows source=readFlows(rows,through);
+        if (source==null || source.seenRows!=habits.optInt("flowCount",-1) || source.totalFills!=habits.optInt("totalFills",-1)) return null;
+        Map<String,Integer> verified=new HashMap<>();
+        String[] signatures=new String[episodes.length()];
+        long grossSum=0;
+        int fillSum=0, adds=0;
+        for (int i=0;i<episodes.length();i++) {
+            JSONObject old=episodes.getJSONObject(i);
+            String date=old.getString("closeDate");
+            long gross=cents(old,"gross");
+            int fills=old.getInt("fills");
+            if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") || date.replace("-","").compareTo(through)>0 ||
+                    fills<2 || !(old.opt("downAdd") instanceof Boolean)) return null;
+            boolean downAdd=old.getBoolean("downAdd");
+            signatures[i]=signature(date,gross,fills,downAdd);
+            Integer count=verified.get(signatures[i]);
+            verified.put(signatures[i],count==null?1:count+1);
+            grossSum+=gross; fillSum+=fills; if (downAdd) adds++;
+        }
+        if (grossSum!=cents(all,"gross") || fillSum!=all.getInt("fills") || adds!=all.getInt("downAddRounds")
+                || fillSum+habits.getInt("excludedFills")!=source.totalFills) return null;
+        Map<String,JSONObject> found=new HashMap<>();
+        java.util.Set<String> ambiguous=new java.util.HashSet<>();
+        for (Map.Entry<String,Stock> stock : source.stocks.entrySet()) {
+            if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
+            if (stock.getValue().unreliable) continue;
+            long net=0,floor=0;
+            for (Day day:stock.getValue().days.values()) {
+                net+=day.bought-day.sold;
+                floor=Math.min(floor,net);
+            }
+            net=0;
+            Episode candidate=null;
+            JSONArray days=null;
+            for (Map.Entry<String,Day> day:stock.getValue().days.entrySet()) {
+                Day d=day.getValue();
+                if (net==floor) { candidate=new Episode(); days=new JSONArray(); }
+                if (candidate!=null) { candidate.include(d); days.put(d.tradeDay(day.getKey())); }
+                net+=d.bought-d.sold;
+                if (net!=floor || candidate==null) continue;
+                long gross=candidate.sellAmount-candidate.buyAmount;
+                String key=signature(iso(day.getKey()),gross,candidate.fills,candidate.downAdd);
+                if (verified.containsKey(key)) {
+                    if (found.containsKey(key)) ambiguous.add(key);
+                    else found.put(key,new JSONObject().put("code",stock.getKey()).put("days",days).put("grossCents",gross));
+                }
+                candidate=null;
+            }
+        }
+        JSONArray matched=new JSONArray(), gaps=new JSONArray();
+        for (int i=0;i<signatures.length;i++) {
+            String key=signatures[i];
+            JSONObject candidate=found.get(key);
+            if (candidate!=null && verified.get(key)==1 && !ambiguous.contains(key)) matched.put(candidate);
+            else gaps.put(new JSONObject().put("closeDate",episodes.getJSONObject(i).getString("closeDate"))
+                    .put("state",candidate==null ? "missing" : "ambiguous"));
+        }
+        return new JSONObject().put("rounds",matched).put("legacyTotal",episodes.length()).put("legacyUnresolved",gaps);
+    }
+    private static final class Flows {
+        final Map<String,Stock> stocks = new HashMap<>();
         int totalFills=0, seenRows=0;
+    }
+    private static Flows readFlows(BufferedReader rows,String through) throws Exception {
+        Flows flows=new Flows();
         for (String line; (line=rows.readLine())!=null;) {
-            seenRows++;
+            if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
+            flows.seenRows++;
             JSONObject row=new JSONObject(line);
             String code=row.optString("stockCode"), op=row.optString("opName"), side=HistoryLedger.side(op);
             if (HistoryLedger.exchange(code).isEmpty()) continue;
-            Stock stock=stocks.get(code);
-            if (stock==null) { stock=new Stock(); stocks.put(code,stock); }
+            Stock stock=flows.stocks.get(code);
+            if (stock==null) { stock=new Stock(); flows.stocks.put(code,stock); }
             if (side.isEmpty()) {
                 if (cashOnly(op)) stock.transferBlocked=true;
                 else {
@@ -153,9 +229,9 @@ final class TzzbHabits {
             }
             JSONArray fill=TzzbHistory.fill(row);
             if (fill==null) { stock.unreliable=true;stock.transferBlocked=true;continue; }
-            totalFills++;
+            flows.totalFills++;
             String day=fill.getString(0).replace("-","");
-            if (day.compareTo(through)>0) return unavailable("账本中存在晚于持仓快照的成交。");
+            if (day.compareTo(through)>0) return null;
             long qty=fill.getLong(4);
             BigDecimal byPrice=decimal(row,"entryPrice").multiply(BigDecimal.valueOf(qty));
             BigDecimal amount=decimal(row,"entryMoney");
@@ -168,6 +244,9 @@ final class TzzbHabits {
             long cents=amount.movePointRight(2).setScale(0,RoundingMode.HALF_UP).longValueExact();
             Day d=stock.days.get(day);
             if (d==null) { d=new Day();stock.days.put(day,d); }
+            double price=decimal(row,"entryPrice").doubleValue();
+            d.minPrice=Math.min(d.minPrice,price);
+            d.maxPrice=Math.max(d.maxPrice,price);
             if ("买入".equals(side)) {d.bought+=qty;d.buyAmount+=cents;}
             else {
                 d.sold+=qty;d.sellAmount+=cents;
@@ -177,10 +256,22 @@ final class TzzbHabits {
             }
             d.fills++;
         }
+        return flows;
+    }
+    static JSONObject summarize(BufferedReader rows, JSONObject snapshot, String through) throws Exception {
+        if (through == null || !through.matches("[0-9]{8}") || snapshot == null || !snapshot.optBoolean("complete")
+                || !through.equals(snapshot.optString("asOf")) || snapshot.optJSONArray("holdings") == null)
+            return unavailable("需要同一账本在流水截止日的完整持仓，请在收盘后重新同步再复盘。");
+        Map<String,Long> endPositions;
+        try { endPositions=positions(snapshot); }
+        catch (Exception e) { return unavailable("持仓快照缺少可核实的股份数量。"); }
+        Flows flows=readFlows(rows,through);
+        if (flows==null) return unavailable("账本中存在晚于持仓快照的成交。");
         final String year=through.substring(0,4);
         Stats all=new Stats(), recent=new Stats();
         JSONArray transfers=new JSONArray(), episodes=new JSONArray();
-        for (Map.Entry<String,Stock> pair : stocks.entrySet()) {
+        JSONArray attributionRounds=new JSONArray();
+        for (Map.Entry<String,Stock> pair : flows.stocks.entrySet()) {
             Stock stock=pair.getValue();
             Long ending=endPositions.get(pair.getKey());
             if (stock.unreliable) {
@@ -196,15 +287,21 @@ final class TzzbHabits {
             if (stock.unreliable) continue;
             long held=initial;
             Episode episode=null;
+            JSONArray tradeDays=null;
             for (Map.Entry<String,Day> e : stock.days.entrySet()) {
                 Day d=e.getValue();
-                if (held==0) episode=new Episode();
-                if (episode!=null) episode.include(d);
+                if (held==0) { episode=new Episode(); tradeDays=new JSONArray(); }
+                if (episode!=null) {
+                    episode.include(d);
+                    tradeDays.put(d.tradeDay(e.getKey()));
+                }
                 held+=d.bought-d.sold;
                 if (held==0 && episode!=null) {
                     all.include(episode);
                     if (e.getKey().startsWith(year)) recent.include(episode);
                     long grossCents = episode.sellAmount - episode.buyAmount;
+                    attributionRounds.put(new JSONObject().put("code",pair.getKey()).put("days",tradeDays)
+                            .put("grossCents",grossCents));
                     episodes.put(new JSONObject().put("closeDate", iso(e.getKey()))
                             .put("gross", grossCents / 100.0).put("fills", episode.fills)
                             .put("downAdd", episode.downAdd));
@@ -215,8 +312,8 @@ final class TzzbHabits {
         if (all.rounds==0 && transfers.length()==0) return unavailable("这段流水尚无可核验的完整 A 股持仓轮次。");
         return new JSONObject().put("state","ready").put("year",year).put("through",through)
                 .put("source","同花顺已完成的 A 股持仓轮次").put("all",all.json()).put("recent",recent.json())
-                .put("episodes",episodes)
-                .put("excludedFills",totalFills-all.fills).put("totalFills",totalFills).put("flowCount",seenRows)
+                .put("episodes",episodes).put("attributionRounds",attributionRounds)
+                .put("excludedFills",flows.totalFills-all.fills).put("totalFills",flows.totalFills).put("flowCount",flows.seenRows)
                 .put("transferCandidates",transfers);
     }
 }

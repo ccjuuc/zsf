@@ -103,6 +103,27 @@ final class ScreenerPayoffChecks {
         long closed = Instant.parse("2026-11-30T07:05:00Z").toEpochMilli();
         check(!ScreenerPayoff.measure(feed(incomplete), STOCK, 15, 10, closed, closed).getBoolean("available"), "current closing price must match completed bar");
         JSONObject atClose = ScreenerPayoff.measure(feed(incomplete), STOCK, 16, 10, closed, closed);
+        check("held".equals(atClose.getString("breakout20")), "strict breakout versus prior twenty complete sessions");
+        check(!run(incomplete).has("breakout20"),"unclosed breakout is not a close outcome");
+        JSONArray retest = bars().put(new JSONArray().put("2026-11-30").put(10).put(12).put(13).put(9).put(150));
+        check("failed".equals(ScreenerPayoff.measure(feed(retest),STOCK,12,10,closed,closed).getString("breakout20")),"close at prior high is a failed hold");
+        retest.getJSONArray(20).put(3,12);
+        check("none".equals(ScreenerPayoff.measure(feed(retest),STOCK,12,10,closed,closed).getString("breakout20")),"tying old high is not a crossing");
+        retest.getJSONArray(0).put(5,0);
+        check(!ScreenerPayoff.measure(feed(retest),STOCK,12,10,closed,closed).has("breakout20"),"invalid oldest reference candle");
+        JSONArray longRows = new JSONArray();
+        Calendar older = Calendar.getInstance(CN);
+        older.setTimeInMillis(TrendContext.parse(bars().getJSONArray(0).getString(0),"yyyy-MM-dd"));
+        for (int i=43;i>=0;i--) {
+            do { older.add(Calendar.DATE,-1); } while (!PhoneMarket.session(older));
+            longRows.put(i,new JSONArray().put(PhoneMarket.iso(older.getTimeInMillis()).substring(0,10)).put(10).put(10).put(15).put(9).put(10));
+        }
+        for (int i=0;i<incomplete.length();i++) longRows.put(incomplete.get(i));
+        check(longRows.length()==65 && "held".equals(ScreenerPayoff.measure(feed(longRows),STOCK,16,10,closed,closed).getString("breakout20")),
+                "full 65-bar screener response");
+        JSONObject counts = new JSONObject().put("verified",0).put("crossed",0).put("held",0);
+        for (String flag : new String[]{"","unknown","none","failed","held"}) StockDiscovery.countBreakout(counts,flag);
+        check(counts.getInt("verified")==3 && counts.getInt("crossed")==2 && counts.getInt("held")==1,"denominators omit unknown bars");
         check(atClose.getString("asOf").equals("2026-11-30") && atClose.getDouble("target") == 99 && atClose.getDouble("stop") == 0.1,
                 "include complete day only after closing-price confirmation");
         JSONObject limit = ScreenerPayoff.measure(feed(incomplete), STOCK, 10, 16, 10, 12, closed, closed);

@@ -65,6 +65,47 @@
     return result.label || ({pending:'待到期', missing:'缺行情', excluded:'已剔除', unselected:'未复核'}[result.state] || '待核');
   }
 
+  const ageLabels = {first:'首日入选', second:'连续第 2 日', third:'连续 3 日以上', unknown:'起点待核'};
+  const advanceLabels = {negative:'低于 0%', under5:'0% 至不足 5%', over5:'5% 及以上', unknown:'涨幅待核'};
+  function ageLabel(pick) {
+    return ageLabels[pick?.signalAge] || '';
+  }
+
+  function renderCohorts(box, study) {
+    const panel = append(box, 'details', undefined, 'sizing-details');
+    append(panel, 'summary', '信号持续天数与入选前涨幅');
+    if (!study || !Object.keys(study[1] || {}).length) {
+      append(panel,'p','从新版首次冻结收盘名单后开始累计样本。','hint');
+      return;
+    }
+    const label = append(panel,'label','模拟持有期 ');
+    const select = append(label,'select');
+    for (const h of [1,3,5]) append(select,'option',h + ' 个交易日').value = String(h);
+    const result = append(panel,'div');
+    function draw() {
+      result.replaceChildren();
+      const table = append(result,'table',undefined,'peer-history pool-history');
+      const header = append(append(table,'thead'),'tr');
+      ['入选天数 / 近 5 日涨幅','行业超额 / 最大不利波动','样本'].forEach(s => append(header,'th',s));
+      const body = append(table,'tbody');
+      for (const age of Object.keys(ageLabels)) for (const advance of Object.keys(advanceLabels)) {
+        const v = study[select.value]?.[age + '/' + advance];
+        if (!v) continue;
+        const row = append(body,'tr');
+        const name = append(row,'th',ageLabels[age]);
+        append(name,'small',advanceLabels[advance]);
+        const returns = append(row,'td',v.n ? percent(v.excess,' 个点') : '待估值');
+        if (v.n) append(returns,'small',percent(v.adverse,'%'));
+        const counts = append(row,'td',v.n + ' 股次 / ' + v.days + ' 日');
+        const gaps = [v.pending && v.pending+' 待到期', v.missing && v.missing+' 待核', v.excluded && v.excluded+' 剔除'].filter(Boolean);
+        if (gaps.length) append(counts,'small',gaps.join(' · '));
+      }
+    }
+    select.addEventListener('change',draw);
+    draw();
+    append(panel,'p','取全部冻结候选，近 5 日涨幅截至入选收盘。按次日开盘至所选收盘估值，超额对照各股同期行业；最大不利波动取区间最低价相对入场价的跌幅。同日同组取均值，再展示各日中位数。连续名单有断档时保留起点待核。','hint');
+  }
+
   function renderHistory() {
     const box = id('poolPaperBook');
     const book = data.history;
@@ -114,6 +155,7 @@
     }
     details.addEventListener('toggle', showRows);
     if (rowsOpen) { details.open = true; showRows(); }
+    renderCohorts(box,book.signalStudy);
   }
 
   function renderLive() {
@@ -186,7 +228,7 @@
       append(summary, 'p', screen.date + ' 收盘 · ' + (screen.poolPending ? '等待完整筛选' : pool.length + ' 只观察候选 · 本机规则初筛'), 'radar-stamp');
       if (top) {
         append(summary, 'p', '规则观察首位　' + nameOf(top), 'pool-pick');
-        append(summary, 'p', [top.sectorName, top.track, top.pattern, Number.isFinite(top.aiScore) ? '量化 ' + top.aiScore + ' 分' : ''].filter(Boolean).join(' · '), 'hint');
+        append(summary, 'p', [top.sectorName, ageLabel(top), top.track, top.pattern, Number.isFinite(top.aiScore) ? '量化 ' + top.aiScore + ' 分' : ''].filter(Boolean).join(' · '), 'hint');
       } else append(summary, 'p', screen.poolPending ? '历史活跃度待核，盘后观察名单尚未生成。'
         : screen.legacyEmpty ? '旧版记录的观察名单为空，历史覆盖情况待核。' : '本次没有符合盘后规则的股票。');
       if (ai) {
@@ -199,7 +241,7 @@
         append(entry, 'span', undefined, 'pool-check').dataset.poolCode = s.code;
         const checks = screen.discovery?.entryScreen;
         const bias = s.bias20Pct ?? (checks?.date === screen.date ? checks.byCode?.[s.code]?.bias20Pct : null);
-        append(entry, 'small', [s.sectorName, s.track, window.PickDiscovery.distanceLabel(bias), s.pattern, Number.isFinite(s.aiScore) ? '量化 ' + s.aiScore + ' 分' : '', s.quantSummary || s.reason].filter(Boolean).join(' · '));
+        append(entry, 'small', [s.sectorName, ageLabel(s), s.track, window.PickDiscovery.distanceLabel(bias), s.pattern, Number.isFinite(s.aiScore) ? '量化 ' + s.aiScore + ' 分' : '', s.quantSummary || s.reason].filter(Boolean).join(' · '));
       });
       if (screen.coverage) append(list, 'p', screen.coverage, 'hint');
     }

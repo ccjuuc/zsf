@@ -18,9 +18,11 @@ import org.json.JSONObject;
 /** Collect independent public sources without delaying an order on an unavailable supplement. */
 final class ReviewEnvironment {
     final JSONObject sector, linkage, backdrop, trends, intradayVolume, marketRadar, activityScreen;
+    final AnchoredVwap.Feed priceFeed;
 
     private ReviewEnvironment(JSONObject sector, JSONObject linkage, JSONObject backdrop, JSONObject trends,
-                              JSONObject intradayVolume, JSONObject marketRadar, JSONObject activityScreen) {
+                              JSONObject intradayVolume, JSONObject marketRadar, JSONObject activityScreen, AnchoredVwap.Feed priceFeed) {
+        this.priceFeed = priceFeed;
         this.sector = sector;
         this.linkage = linkage;
         this.backdrop = backdrop;
@@ -45,7 +47,8 @@ final class ReviewEnvironment {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(25);
         ExecutorService publicData = Executors.newFixedThreadPool(8);
         try {
-            Future<JSONObject> activity = comparePeers ? publicData.submit(() -> ActivityScreen.load(code, now, deadline)) : null;
+            AnchoredVwap.Feed priceFeed = new AnchoredVwap.Feed();
+            Future<JSONObject> activity = comparePeers ? publicData.submit(() -> ActivityScreen.load(code, now, deadline, priceFeed)) : null;
             Future<JSONObject> background = publicData.submit(() -> MarketBackdrop.lookup(code, now));
             Future<JSONObject> radar = publicData.submit(() -> MarketRadar.load(monthlySnapshot));
             Future<JSONObject> monthlyQuotes = monthly == null ? null
@@ -53,7 +56,7 @@ final class ReviewEnvironment {
             JSONObject sector = SectorMembers.lookup(code, now).put("forStockCode", code);
             Future<JSONObject> flow = publicData.submit(() -> SectorOrderFlow.load(sector, now, deadline));
             Future<JSONObject> trends = publicData.submit(() -> TrendContext.lookup(code, quote, sector, now));
-            Future<JSONObject> minutes = publicData.submit(() -> IntradayVolume.lookup(code, quote, sector, now).put("forStockCode", code));
+            Future<JSONObject> minutes = publicData.submit(() -> IntradayVolume.lookup(code, quote, sector, now, priceFeed).put("forStockCode", code));
             Future<JSONObject> linkage = publicData.submit(() -> SectorLinkage.compare(sector, quote, now));
             JSONArray peers = sector.optJSONArray("peers");
             List<String> codes = new ArrayList<>();
@@ -107,7 +110,7 @@ final class ReviewEnvironment {
             ReviewEnvironment result = new ReviewEnvironment(sector, links, optional(background, deadline, "外围与近期事件数据暂不可用"),
                     optional(trends, deadline, "五日均线数据暂不可用"),
                     optional(minutes, deadline, "分时量数据暂不可用"),
-                    radarAt(optional(radar, deadline, "独立市场扫描暂未取得结果。"), System.currentTimeMillis()), rule);
+                    radarAt(optional(radar, deadline, "独立市场扫描暂未取得结果。"), System.currentTimeMillis()), rule, priceFeed);
             if (monthlyQuotes != null) MonthlyLinkageEvidence.compareSectors(monthly, sector,
                     monthlyQuotes.isDone() ? optional(monthlyQuotes, deadline, "联动行业报价暂不可用") : null,
                     links, System.currentTimeMillis());

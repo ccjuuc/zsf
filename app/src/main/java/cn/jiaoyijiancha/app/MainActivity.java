@@ -63,7 +63,10 @@ public final class MainActivity extends Activity {
     private final ExecutorService historyIO = Executors.newSingleThreadExecutor();
     private final ExecutorService poolWorker = Executors.newSingleThreadExecutor();
     private final ExecutorService journalReader = Executors.newSingleThreadExecutor();
+    private final ExecutorService outcomeWorker = Executors.newSingleThreadExecutor();
     private final ExecutorService cacheReader = Executors.newSingleThreadExecutor();
+    private final ExecutorService attributionWorker = Executors.newSingleThreadExecutor();
+    private Future<?> attributionRead;
     private final ExecutorService coachWorker = Executors.newSingleThreadExecutor();
     private final Object bridgeLock = new Object();
     private Future<?> journalRead;
@@ -1154,6 +1157,48 @@ public final class MainActivity extends Activity {
             }
         }
 
+        @JavascriptInterface public void requestScreenshotOutcomes(String from,String to,boolean retry,int requestId) {
+            journalReader.submit(() -> {
+                try {
+                    long now=System.currentTimeMillis();
+                    if (retry) ScreenshotOutcomeStore.retryMissing(journal,from,to,now);
+                    boolean due=ScreenshotOutcomeStore.due(journal,now);
+                    JSONObject cached=ScreenshotOutcomeStore.page(journal,from,to).put("updating",due);
+                    postReadResult("screenshotOutcomesResult",requestId,cached.toString(),"");
+                    if (due && !outcomeWorker.isShutdown()) outcomeWorker.submit(() -> {
+                        try {
+                            ScreenshotOutcomeStore.refresh(journal,System.currentTimeMillis());
+                            JSONObject result=ScreenshotOutcomeStore.page(journal,from,to);
+                            postReadResult("screenshotOutcomesResult",requestId,result.toString(),"");
+                        } catch (Exception unavailable) {
+                            postReadResult("screenshotOutcomesResult",requestId,cached.toString(),"公开行情更新暂未完成");
+                        }
+                    });
+                } catch (Exception unavailable) {
+                    postReadResult("screenshotOutcomesResult",requestId,"null","本机对照记录暂时无法读取");
+                }
+            });
+        }
+
+        @JavascriptInterface public void requestExposureAttribution(String from,String to,boolean update,int requestId) {
+            synchronized (bridgeLock) {
+                if (attributionRead!=null) attributionRead.cancel(true);
+                attributionRead=attributionWorker.submit(()->{
+                    try {
+                        JSONObject report=ExposureAttribution.run(MainActivity.this,tzzb,from,to,update);
+                        if (!Thread.currentThread().isInterrupted())
+                            postReadResult("exposureAttributionResult",requestId,report.toString(),"");
+                    } catch (Exception failure) {
+                        if (!Thread.currentThread().isInterrupted())
+                            postReadResult("exposureAttributionResult",requestId,"null","归因记录或行情暂时无法读取");
+                    }
+                });
+            }
+        }
+        @JavascriptInterface public void cancelExposureAttribution() {
+            synchronized (bridgeLock) { if (attributionRead!=null) attributionRead.cancel(true); }
+        }
+
         private void postReadResult(String callback, int requestId, String payload, String error) {
             String command = callback + "(" + requestId + ",JSON.parse(" + quoted(payload) + ")," + quoted(error) + ")";
             runOnUiThread(() -> { if (ready && !isFinishing() && !isDestroyed()) call(command); });
@@ -1394,6 +1439,12 @@ public final class MainActivity extends Activity {
             if (key == null) return;
             String url;
             switch (key) {
+                case "capture": url = "https://morningstardirect.morningstar.com/clientcomm/customcalculations.pdf"; break;
+                case "avwap": url = "https://www.tradingview.com/support/solutions/43000652199-vwap-auto-anchored/"; break;
+                case "missed": url = "https://edgewonk.com/blog/how-to-review-your-trading-journal"; break;
+                case "factorStudy": url = "https://www.ricequant.com/doc/quant/factor-system"; break;
+                case "breakout": url = "https://help.tdx.com.cn/gspt/docs/markdown/tdxgs-1d1olc9o6k8n8/tdxgs-1d1om6jqglcas.html"; break;
+                case "rqpattr": url = "https://www.ricequant.com/doc/rqpattr/doc/model-introduction"; break;
                 case "futu": url = "https://support.futunn.com/topic257?from_platform=1&lang=zh-cn"; break;
                 case "ths": url = "https://quant.10jqka.com.cn/view/dataplatform/detail/285"; break;
                 case "distance": url = "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/distance-from-moving-average"; break;
@@ -1549,7 +1600,9 @@ public final class MainActivity extends Activity {
         screenshotReader.close();
         historyIO.shutdown();
         journalReader.shutdownNow();
+        outcomeWorker.shutdownNow();
         cacheReader.shutdownNow();
+        attributionWorker.shutdownNow();
         synchronized (bridgeLock) {
             if (coachRequest != null) { coachRequest.cancel(); coachRequest = null; }
         }

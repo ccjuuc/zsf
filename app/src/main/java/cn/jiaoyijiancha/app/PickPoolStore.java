@@ -90,6 +90,8 @@ final class PickPoolStore {
                     JSONObject entries = discovery == null ? null : discovery.optJSONObject("entryScreen");
                     haveResearch = date.equals(stored.optString("date")) && entries != null && date.equals(entries.optString("date"))
                             && entries.optInt("version") >= StockDiscovery.ENTRY_VERSION
+                            && (entries.optBoolean("breakoutSettled") || !StockDiscovery.breakoutWindow(date,now))
+                            && (entries.optInt("breakoutMissing")==0 || now-entries.optLong("checkedAt") < 1_800_000L)
                             && (entries.optInt("pending")==0 || now-entries.optLong("checkedAt") < 300_000L);
                 }
                 catch (JSONException | IOException unreadable) { haveResearch = false; }

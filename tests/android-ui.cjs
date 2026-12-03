@@ -226,6 +226,10 @@ function browserChecks() {
   const poolScreen = {date:'2026-11-27',asOf:'2026-11-27T15:00:00+08:00',coverage:'完成收盘筛选',candidates:[pick,alternate],
     discovery:{scope:'测试有效沪深样本',profiles:[{id:'rs',label:'相对强势',description:'强于行业',matched:8,rows:[pick]},
       {id:'value',label:'估值观察',matched:0,rows:[]}],sectors:[{sectorCode:'BK0001',sectorName:'行业甲',dayPct:1,breadthPct:75,quoteCount:8,count:6,rows:[alternate]}]}};
+  pick.signalAge = 'second';
+  paper.signalStudy = {1:{'second/under5':{n:2,days:1,excess:0.8,adverse:-1.5}},3:{'second/under5':{n:0,days:0,pending:2}}};
+  poolScreen.discovery.date = poolScreen.date;
+  poolScreen.discovery.sectors[0].breakouts = {date:poolScreen.date,method:'panel',eligible:6,asked:6,verified:5,crossed:3,held:2};
   get('poolRefresh').click(); get('poolRefresh').click();
   assertThat('refresh coalesces taps', picks.length === 1 && picks[0].action === 'refresh');
   tradeCheck.pickPoolResult({}, '过期响应', picks[0].id + 30);
@@ -253,6 +257,11 @@ function browserChecks() {
   assertThat('daily paper results wait for their own disclosure', !dailyPicks.querySelector('.pool-entry'));
   dailyPicks.open = true; dailyPicks.dispatchEvent(new Event('toggle'));
   const paperText = get('poolPaperBook').textContent;
+  assertThat('frozen signal cohorts reach the real history panel',paperText.includes('连续第 2 日') && paperText.includes('+0.80 个点'));
+  const horizonSelect = get('poolPaperBook').querySelector('select');
+  horizonSelect.value = '3'; horizonSelect.dispatchEvent(new Event('change'));
+  assertThat('unmatured cohort never invents zero returns',get('poolPaperBook').textContent.includes('2 待到期')
+    && !get('poolPaperBook').textContent.includes('+0.80 个点'));
   assertThat('paper returns distinguish actual cash from unavailable horizons', paperText.includes('+2.00%') && paperText.includes('0.00%') &&
     paperText.includes('待配对') && paperText.includes('行业缺行情') && !paperText.includes('NaN'));
   fill('monthlyCode', '123');
@@ -391,6 +400,9 @@ function browserChecks() {
   assertThat('sector lookup uses its own membership and prices', get('discoveryTable').textContent.includes('候选丙') &&
     !get('discoveryTable').textContent.includes('候选甲') && get('discoveryBasis').textContent.includes('75.00%') &&
     get('discoveryBasis').textContent.includes('8 只有效报价') && get('discoveryCount').textContent.includes('可选 6 只'));
+  assertThat('sector breakout retention shows its denominator and verified coverage',
+    get('discoveryBasis').textContent.includes('盘中突破 3 只，收盘守住 2 只，守住率 67%')
+    && get('discoveryBasis').textContent.includes('5/6 只日线已核'));
   get('byProfile').click(); get('discoveryFilter').value = 'value'; get('discoveryFilter').dispatchEvent(new Event('change'));
   assertThat('empty strategy gives a clear local result', get('discoveryCount').textContent.includes('本组暂无候选') && !get('discoveryTable').textContent);
   tradeCheck.newShare(true);
@@ -1483,11 +1495,34 @@ async function guideChecks() {
   check(tradeCheck.handleBack() && !get('orderPage').hidden, 'back to order');
 }
 
+function exposureChecks() {
+  const el = document.getElementById('exposureAttributionCard');
+  const calls = [];
+  const view = window.ExposureAttribution;
+  window.AndroidHost.requestExposureAttribution = (from,to,refresh,id) => calls.push({from,to,refresh,id});
+  view.open('2026-11-01','2026-11-30');
+  const read = calls.at(-1);
+  if (read.refresh || read.to !== '2026-11-30') throw Error('Account view must read the chosen period first');
+  view.receive(read.id,{state:'ready',total:2,identified:1,ambiguousLegacy:1,missingLegacy:0});
+  if (!el.textContent.includes('多组匹配 1 轮')) throw Error('Unmatched legacy trades disappeared');
+  el.querySelector('button').click();
+  const calc = calls.at(-1);
+  if (!calc.refresh) throw Error('Calculate button did not request quotes');
+  view.receive(calc.id,{state:'ready',total:2,identified:1,covered:1,gross:-5,
+    market:10,industry:-8,stock:-10,execution:3,adjustment:0,ambiguousLegacy:1,missingLegacy:0});
+  if (!el.textContent.includes('已核算 1 / 2 轮') || !el.textContent.includes('拖累最大的是个股相对同行') ||
+      el.querySelectorAll('tr').length !== 5) throw Error('Account decomposition and coverage are incomplete');
+  view.reset();
+  view.receive(calc.id,{state:'ready',total:0});
+  if (!el.hidden) throw Error('Stale attribution replaced current account');
+  delete window.AndroidHost.requestExposureAttribution;
+}
+
 async function main() {
   const assets = path.resolve(__dirname, '../app/src/main/assets');
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8')
     .replace('</body>', '<script src="checks.js"></script></body>');
-  const checks = 'window.addEventListener("load", async function () { try { (' + browserChecks + ')(); await (' + guideChecks + ')(); document.title = "UI_CHECKS_OK"; } ' +
+  const checks = 'window.addEventListener("load", async function () { try { (' + browserChecks + ')(); await (' + guideChecks + ')(); (' + exposureChecks + ')(); document.title = "UI_CHECKS_OK"; } ' +
     'catch (error) { document.title = "UI_CHECKS_FAILED " + error.message; } });';
   const routes = {
     '/': ['text/html', html],
@@ -1495,6 +1530,9 @@ async function main() {
     '/portfolio-whatif.js': ['text/javascript', fs.readFileSync(path.join(assets, 'portfolio-whatif.js'))],
     '/tzzb.js': ['text/javascript', fs.readFileSync(path.join(assets, 'tzzb.js'))],
     '/account-review.js': ['text/javascript', fs.readFileSync(path.join(assets, 'account-review.js'))],
+    '/exposure-attribution.js': ['text/javascript', fs.readFileSync(path.join(assets, 'exposure-attribution.js'))],
+    '/screenshot-outcomes.js': ['text/javascript', fs.readFileSync(path.join(assets, 'screenshot-outcomes.js'))],
+    '/order-market-metrics.js': ['text/javascript', fs.readFileSync(path.join(assets, 'order-market-metrics.js'))],
     '/pick-pool.js': ['text/javascript', fs.readFileSync(path.join(assets, 'pick-pool.js'))],
     '/pick-discovery.js': ['text/javascript', fs.readFileSync(path.join(assets, 'pick-discovery.js'))],
     '/report-checks.js': ['text/javascript', fs.readFileSync(path.join(assets, 'report-checks.js'))],

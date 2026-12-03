@@ -32,7 +32,11 @@ final class AlternativeEntryChecks {
         String next = "按该股最新报价核对限价、可买股数和退出条件。";
         if (range == null) next = "先补核该股五日线、目标位和风险位，再判断当前是否有买点。";
         else if ("fail".equals(priceState)) next = priceNext(range);
-        return review("pass".equals(priceState),checks,next).put("priceState",priceState);
+        JSONObject result = review("pass".equals(priceState),checks,next).put("priceState",priceState);
+        result.put("entryPrice",stock.opt("entryPrice")).put("volumeRatio",stock.opt("volumeRatio"))
+                .put("leaderEvidence",stock.opt("leaderEvidence"));
+        if (range != null && !range.empty()) result.put("minimum",range.minimum).put("maximum",range.maximum);
+        return result;
     }
 
     static JSONObject close(double ratio) throws JSONException {

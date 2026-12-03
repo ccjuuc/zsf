@@ -149,6 +149,19 @@
     id('discoveryBasis').textContent = byProfile ? group?.description || '' : group ?
       ['行业涨跌 ' + fmt(group.dayPct, '%', true), '上涨占比 ' + fmt(group.breadthPct, '%'),
         Number.isInteger(group.quoteCount) ? '按 ' + group.quoteCount + ' 只有效报价计算' : ''].filter(Boolean).join(' · ') : '';
+    if (!byProfile && group) {
+      const b = group.breakouts;
+      if (b && b.date === discovery.date && b.asked) {
+        const seen = b.verified + '/' + b.asked + ' 只日线已核，行业可选 ' + b.eligible + ' 只';
+        const ratio = b.crossed ? '，守住率 ' + Math.round(b.held*100/b.crossed) + '%' + (b.crossed < 3 || b.verified < 5 ? '（小样本）' : '') : '';
+        const result = b.verified > 0 ? '盘中突破 ' + b.crossed + ' 只，收盘守住 ' + b.held + ' 只' + ratio
+          : entries?.breakoutSettled === false ? '等待 15:30 后核对收盘日线' : '突破情况待核';
+        const method = b.method === 'panel' ? '行业按代码等距抽样' : '本行业策略候选样本';
+        id('discoveryBasis').textContent += '。' + b.date + ' ' + method + ' · ' + result + '（' + seen + '）。比较此前 20 个交易日最高价。';
+      } else {
+        id('discoveryBasis').textContent += '。本行业暂无突破样本。';
+      }
+    }
     const count = byProfile ? group?.matched : group?.count;
     const scope = Number.isInteger(count) ? (byProfile ? '命中 ' : '行业可选 ') + count + ' 只 · ' : '';
     id('discoveryCount').textContent = group?.id === 'entry'

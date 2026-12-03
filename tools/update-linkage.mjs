@@ -77,6 +77,7 @@ async function getMembers() {
 }
 const source = (codes) => 'https://q.stock.sohu.com/hisHq?code=' + codes.join(',') +
   '&start=' + start.replaceAll('-', '') + '&end=' + cutoff.replaceAll('-', '') + '&stat=0&order=A&rt=json';
+let observedAtMs = 0;
 // Store the transport rows locally. Seed and Android both feed identical validation and
 // calculation in MonthlyLinkageMath, including reference-price and trading-volume checks.
 async function batch(codes) {
@@ -111,6 +112,8 @@ async function batch(codes) {
     }
     await writeFile(path, JSON.stringify(data));
   }
+  const received = Math.ceil((await stat(path)).mtimeMs);
+  observedAtMs = Math.max(observedAtMs, received);
   return data;
 }
 const rosterPath = join(cache, 'roster.json');
@@ -121,6 +124,7 @@ if (!roster || !roster.date?.startsWith(month + '-') || !Array.isArray(roster.me
   await writeFile(rosterPath, JSON.stringify(roster));
 }
 const byCode = new Map(roster.members.map(item => [item.code, item]));
+observedAtMs = Math.max(observedAtMs, Math.ceil((await stat(rosterPath)).mtimeMs));
 const batches = [];
 for (let offset = 0; offset < roster.members.length; offset += 50) {
   batches.push(roster.members.slice(offset, offset + 50).map(row => 'cn_' + row.code));
@@ -150,7 +154,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   }
 }));
 const input = join(cache, 'input.json');
-await writeFile(input, JSON.stringify({ month, cutoff, membershipDate: roster.date, index, members: roster.members }));
+await writeFile(input, JSON.stringify({ month, cutoff, membershipDate: roster.date, observedAtMs, index, members: roster.members }));
 if (!values['fetch-only']) {
   const jar = values['json-jar'] ?? process.env.LINKAGE_JSON_JAR;
   if (!jar || !(await stat(jar)).isFile()) throw Error('请通过 --json-jar 指定 org.json JVM jar。行情已缓存。');
