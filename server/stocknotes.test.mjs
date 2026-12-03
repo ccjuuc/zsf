@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { getStockNotes } from './stocknotes.mjs';
+
+test('stock_notes v4.2.3 backup: match exact exchange, filter deleted, isolate data', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'tradecheck-notes-'));
+  t.after(() => rm(dir,{recursive:true,force:true}));
+  assert.equal((await getStockNotes(dir,'000001')).context, undefined);
+  const db = new DatabaseSync(join(dir,'stocknotes_personal.db'));
+  db.exec("CREATE TABLE stock_items(id INTEGER PRIMARY KEY, market_type TEXT, code TEXT, op_delete INT, p_price_buy TEXT, r_note TEXT, current_price TEXT, r_hold_status INT); CREATE TABLE stock_trades(id INTEGER PRIMARY KEY,stock_id INT,remark TEXT); CREATE TABLE note_items(content TEXT);");
+  const add = db.prepare('INSERT INTO stock_items VALUES(?,?,?,?,?,?,?,?)');
+  add.run(1,'sz','sz000001',0,'10.50',JSON.stringify([{insert:'条件满足后核对量能'},{insert:{image:'PRIVATE-IMAGE'}}]),'123.456',2);
+  add.run(2,'sh','sh000001',0,'777','PRIVATE-INDEX',null,0);
+  add.run(3,'sz','000001',1,'888','PRIVATE-DELETED',null,0);
+  db.exec("INSERT INTO note_items VALUES('PRIVATE-GENERAL-NOTE'); INSERT INTO stock_trades VALUES(1,1,'盘中临时改了计划'), (2,2,'PRIVATE-OTHER-STOCK');");
+  db.close();
+  const data = await getStockNotes(dir,'000001');
+  assert.equal(data.context.plan['手记操作状态'],'停买');
+  assert.equal(data.context.plan['计划买入价'],'10.50');
+  assert.equal(data.context.note,'条件满足后核对量能');
+  assert.deepEqual(data.context.recentTradeRemarks,['盘中临时改了计划']);
+  assert.doesNotMatch(JSON.stringify(data), /PRIVATE|123\.456/);
+  assert.equal((await getStockNotes(dir,'600000')).context, undefined);
+  await writeFile(join(dir,'stocknotes_second.db'),'');
+  assert.match((await getStockNotes(dir,'000001')).status,/多个/);
+});

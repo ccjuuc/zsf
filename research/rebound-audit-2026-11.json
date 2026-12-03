@@ -1,0 +1,933 @@
+{
+  "rosterDate": "2026-11-30",
+  "rosterStocks": 5584,
+  "rosterIndustries": 337,
+  "sourceStart": "2025-07-25",
+  "sourceEnd": "2026-10-30",
+  "firstEligibleEvent": "2025-08-22",
+  "indexSessions": 306,
+  "studies": [
+    {
+      "id": "primary",
+      "market20Max": -5,
+      "dayMin": 1,
+      "rawMatches": 5,
+      "accepted": [
+        "2026-03-24",
+        "2026-07-20",
+        "2026-08-04",
+        "2026-10-23"
+      ],
+      "summary": {
+        "industry": {
+          "day0": {
+            "events": 4,
+            "lowMean": 1.0588,
+            "highMean": 0.9895,
+            "spreadMean": 0.0693,
+            "positiveSpreadEvents": 3
+          },
+          "next1": {
+            "events": 4,
+            "lowMean": 1.9916,
+            "highMean": 0.3115,
+            "spreadMean": 1.6801,
+            "positiveSpreadEvents": 3
+          },
+          "next5": {
+            "events": 4,
+            "lowMean": 1.4902,
+            "highMean": -1.297,
+            "spreadMean": 2.7872,
+            "positiveSpreadEvents": 3
+          }
+        },
+        "marketWide": {
+          "day0": {
+            "events": 4,
+            "lowMean": 1.2534,
+            "highMean": 1.3338,
+            "spreadMean": -0.0805,
+            "positiveSpreadEvents": 2
+          },
+          "next1": {
+            "events": 4,
+            "lowMean": 2.5376,
+            "highMean": 0.4224,
+            "spreadMean": 2.1153,
+            "positiveSpreadEvents": 3
+          },
+          "next5": {
+            "events": 4,
+            "lowMean": 1.9436,
+            "highMean": -1.8161,
+            "spreadMean": 3.7596,
+            "positiveSpreadEvents": 3
+          }
+        },
+        "within": {
+          "day0": {
+            "events": 4,
+            "lowMean": 1.2356,
+            "highMean": 0.9108,
+            "spreadMean": 0.3247,
+            "positiveSpreadEvents": 3
+          },
+          "next1": {
+            "events": 4,
+            "lowMean": 1.9136,
+            "highMean": 0.7286,
+            "spreadMean": 1.185,
+            "positiveSpreadEvents": 3
+          },
+          "next5": {
+            "events": 4,
+            "lowMean": 1.4562,
+            "highMean": -0.8618,
+            "spreadMean": 2.318,
+            "positiveSpreadEvents": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "earlierDrawdown",
+      "market20Max": -3,
+      "dayMin": 1,
+      "rawMatches": 12,
+      "accepted": [
+        "2026-03-24",
+        "2026-04-01",
+        "2026-06-09",
+        "2026-07-20",
+        "2026-08-04",
+        "2026-10-23"
+      ],
+      "summary": {
+        "industry": {
+          "day0": {
+            "events": 6,
+            "lowMean": 1.0757,
+            "highMean": 1.1113,
+            "spreadMean": -0.0356,
+            "positiveSpreadEvents": 4
+          },
+          "next1": {
+            "events": 6,
+            "lowMean": 0.958,
+            "highMean": -0.1474,
+            "spreadMean": 1.1054,
+            "positiveSpreadEvents": 4
+          },
+          "next5": {
+            "events": 6,
+            "lowMean": 1.4289,
+            "highMean": -0.5171,
+            "spreadMean": 1.946,
+            "positiveSpreadEvents": 4
+          }
+        },
+        "marketWide": {
+          "day0": {
+            "events": 6,
+            "lowMean": 1.3981,
+            "highMean": 1.5265,
+            "spreadMean": -0.1283,
+            "positiveSpreadEvents": 3
+          },
+          "next1": {
+            "events": 6,
+            "lowMean": 1.2541,
+            "highMean": -0.2099,
+            "spreadMean": 1.464,
+            "positiveSpreadEvents": 4
+          },
+          "next5": {
+            "events": 6,
+            "lowMean": 1.8963,
+            "highMean": -0.7919,
+            "spreadMean": 2.6882,
+            "positiveSpreadEvents": 4
+          }
+        },
+        "within": {
+          "day0": {
+            "events": 6,
+            "lowMean": 1.3747,
+            "highMean": 1.0706,
+            "spreadMean": 0.3041,
+            "positiveSpreadEvents": 4
+          },
+          "next1": {
+            "events": 6,
+            "lowMean": 0.8541,
+            "highMean": 0.0009,
+            "spreadMean": 0.8531,
+            "positiveSpreadEvents": 5
+          },
+          "next5": {
+            "events": 6,
+            "lowMean": 1.4664,
+            "highMean": -0.2156,
+            "spreadMean": 1.682,
+            "positiveSpreadEvents": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "largerBounce",
+      "market20Max": -5,
+      "dayMin": 2,
+      "rawMatches": 1,
+      "accepted": [
+        "2026-07-21"
+      ],
+      "summary": {
+        "industry": {
+          "day0": {
+            "events": 1,
+            "lowMean": 4.4559,
+            "highMean": -1.3961,
+            "spreadMean": 5.852,
+            "positiveSpreadEvents": 1
+          },
+          "next1": {
+            "events": 1,
+            "lowMean": -1.4554,
+            "highMean": 0.5506,
+            "spreadMean": -2.006,
+            "positiveSpreadEvents": 0
+          },
+          "next5": {
+            "events": 1,
+            "lowMean": -1.3649,
+            "highMean": 1.0155,
+            "spreadMean": -2.3804,
+            "positiveSpreadEvents": 0
+          }
+        },
+        "marketWide": {
+          "day0": {
+            "events": 1,
+            "lowMean": 5.5721,
+            "highMean": -0.7855,
+            "spreadMean": 6.3576,
+            "positiveSpreadEvents": 1
+          },
+          "next1": {
+            "events": 1,
+            "lowMean": -1.8657,
+            "highMean": 0.2512,
+            "spreadMean": -2.1169,
+            "positiveSpreadEvents": 0
+          },
+          "next5": {
+            "events": 1,
+            "lowMean": -1.9735,
+            "highMean": -0.2217,
+            "spreadMean": -1.7518,
+            "positiveSpreadEvents": 0
+          }
+        },
+        "within": {
+          "day0": {
+            "events": 1,
+            "lowMean": 3.4351,
+            "highMean": 0.4835,
+            "spreadMean": 2.9516,
+            "positiveSpreadEvents": 1
+          },
+          "next1": {
+            "events": 1,
+            "lowMean": -1.2514,
+            "highMean": -0.2084,
+            "spreadMean": -1.043,
+            "positiveSpreadEvents": 0
+          },
+          "next5": {
+            "events": 1,
+            "lowMean": -0.1791,
+            "highMean": -0.0391,
+            "spreadMean": -0.14,
+            "positiveSpreadEvents": 0
+          }
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-03-24",
+      "formationStart": "2026-02-24",
+      "formationEnd": "2026-03-23",
+      "next1End": "2026-03-25",
+      "next5End": "2026-03-31",
+      "market20": -5.2,
+      "marketDay": 1.28,
+      "sectorCount": 314,
+      "stockCount": 5434,
+      "industry": {
+        "lowN": 62,
+        "highN": 62,
+        "lowPrior20": -13.1965,
+        "highPrior20": 8.3754,
+        "day0": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 3.5403,
+          "high": 2.6002,
+          "spread": 0.9401
+        },
+        "next1": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 2.0435,
+          "high": 1.5141,
+          "spread": 0.5294
+        },
+        "next5": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 1.5969,
+          "high": -1.4483,
+          "spread": 3.0452
+        }
+      },
+      "marketWide": {
+        "lowN": 1086,
+        "highN": 1086,
+        "lowPrior20": -18.4688,
+        "highPrior20": 15.2057,
+        "day0": {
+          "lowN": 1086,
+          "highN": 1084,
+          "low": 3.3944,
+          "high": 3.2217,
+          "spread": 0.1727
+        },
+        "next1": {
+          "lowN": 1086,
+          "highN": 1084,
+          "low": 2.1264,
+          "high": 1.993,
+          "spread": 0.1333
+        },
+        "next5": {
+          "lowN": 1085,
+          "highN": 1082,
+          "low": 1.0639,
+          "high": -1.4186,
+          "spread": 2.4825
+        }
+      },
+      "within": {
+        "eligibleIndustries": 181,
+        "lowN": 868,
+        "highN": 868,
+        "lowPrior20": -15.9357,
+        "highPrior20": 12.3763,
+        "day0": {
+          "lowN": 868,
+          "highN": 865,
+          "industries": 181,
+          "low": 3.4769,
+          "high": 3.3494,
+          "spread": 0.1274
+        },
+        "next1": {
+          "lowN": 868,
+          "highN": 865,
+          "industries": 181,
+          "low": 2.078,
+          "high": 2.0171,
+          "spread": 0.061
+        },
+        "next5": {
+          "lowN": 867,
+          "highN": 861,
+          "industries": 181,
+          "low": 0.8857,
+          "high": -0.4043,
+          "spread": 1.2899
+        }
+      }
+    },
+    {
+      "date": "2026-04-01",
+      "formationStart": "2026-03-04",
+      "formationEnd": "2026-03-31",
+      "next1End": "2026-04-02",
+      "next5End": "2026-04-09",
+      "market20": -4.4218,
+      "marketDay": 1.71,
+      "sectorCount": 314,
+      "stockCount": 5426,
+      "industry": {
+        "lowN": 62,
+        "highN": 62,
+        "lowPrior20": -9.5345,
+        "highPrior20": 6.8429,
+        "day0": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 1.5129,
+          "high": 0.853,
+          "spread": 0.66
+        },
+        "next1": {
+          "lowN": 62,
+          "highN": 62,
+          "low": -1.3945,
+          "high": -0.9165,
+          "spread": -0.4779
+        },
+        "next5": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 0.7861,
+          "high": -0.6089,
+          "spread": 1.3949
+        }
+      },
+      "marketWide": {
+        "lowN": 1085,
+        "highN": 1085,
+        "lowPrior20": -13.9737,
+        "highPrior20": 16.3128,
+        "day0": {
+          "lowN": 1085,
+          "highN": 1084,
+          "low": 2.0889,
+          "high": 1.3825,
+          "spread": 0.7064
+        },
+        "next1": {
+          "lowN": 1085,
+          "highN": 1083,
+          "low": -1.4812,
+          "high": -1.276,
+          "spread": -0.2052
+        },
+        "next5": {
+          "lowN": 1084,
+          "highN": 1083,
+          "low": 1.4416,
+          "high": 0.1915,
+          "spread": 1.2501
+        }
+      },
+      "within": {
+        "eligibleIndustries": 180,
+        "lowN": 866,
+        "highN": 866,
+        "lowPrior20": -12.3473,
+        "highPrior20": 15.0578,
+        "day0": {
+          "lowN": 866,
+          "highN": 866,
+          "industries": 180,
+          "low": 2.1037,
+          "high": 1.0227,
+          "spread": 1.0809
+        },
+        "next1": {
+          "lowN": 866,
+          "highN": 865,
+          "industries": 180,
+          "low": -1.4089,
+          "high": -1.5577,
+          "spread": 0.1488
+        },
+        "next5": {
+          "lowN": 864,
+          "highN": 865,
+          "industries": 180,
+          "low": 0.7803,
+          "high": 0.4687,
+          "spread": 0.3116
+        }
+      }
+    },
+    {
+      "date": "2026-06-09",
+      "formationStart": "2026-05-12",
+      "formationEnd": "2026-06-08",
+      "next1End": "2026-06-10",
+      "next5End": "2026-06-16",
+      "market20": -4.8128,
+      "marketDay": 1.87,
+      "sectorCount": 315,
+      "stockCount": 5456,
+      "industry": {
+        "lowN": 63,
+        "highN": 63,
+        "lowPrior20": -15.5594,
+        "highPrior20": 4.66,
+        "day0": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 0.7063,
+          "high": 1.8571,
+          "spread": -1.1508
+        },
+        "next1": {
+          "lowN": 63,
+          "highN": 63,
+          "low": -0.8241,
+          "high": -1.2139,
+          "spread": 0.3898
+        },
+        "next5": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 1.8265,
+          "high": 2.6942,
+          "spread": -0.8677
+        }
+      },
+      "marketWide": {
+        "lowN": 1091,
+        "highN": 1091,
+        "lowPrior20": -21.5111,
+        "highPrior20": 17.7047,
+        "day0": {
+          "lowN": 1091,
+          "highN": 1091,
+          "low": 1.2862,
+          "high": 2.4409,
+          "spread": -1.1547
+        },
+        "next1": {
+          "lowN": 1090,
+          "highN": 1090,
+          "low": -1.1446,
+          "high": -1.6727,
+          "spread": 0.5281
+        },
+        "next5": {
+          "lowN": 1090,
+          "highN": 1087,
+          "low": 2.1622,
+          "high": 2.3214,
+          "spread": -0.1592
+        }
+      },
+      "within": {
+        "eligibleIndustries": 180,
+        "lowN": 872,
+        "highN": 872,
+        "lowPrior20": -19.6056,
+        "highPrior20": 16.0965,
+        "day0": {
+          "lowN": 872,
+          "highN": 872,
+          "industries": 180,
+          "low": 1.202,
+          "high": 1.7575,
+          "spread": -0.5555
+        },
+        "next1": {
+          "lowN": 871,
+          "highN": 871,
+          "industries": 180,
+          "low": -1.1209,
+          "high": -1.3508,
+          "spread": 0.2299
+        },
+        "next5": {
+          "lowN": 869,
+          "highN": 866,
+          "industries": 180,
+          "low": 2.1931,
+          "high": 1.6848,
+          "spread": 0.5083
+        }
+      }
+    },
+    {
+      "date": "2026-07-20",
+      "formationStart": "2026-06-22",
+      "formationEnd": "2026-07-17",
+      "next1End": "2026-07-21",
+      "next5End": "2026-07-27",
+      "market20": -8.3507,
+      "marketDay": 1.53,
+      "sectorCount": 315,
+      "stockCount": 5462,
+      "industry": {
+        "lowN": 63,
+        "highN": 63,
+        "lowPrior20": -16.6815,
+        "highPrior20": 12.0837,
+        "day0": {
+          "lowN": 63,
+          "highN": 63,
+          "low": -4.7087,
+          "high": 0.4726,
+          "spread": -5.1813
+        },
+        "next1": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 4.1885,
+          "high": -1.1761,
+          "spread": 5.3646
+        },
+        "next5": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 5.9481,
+          "high": -0.7907,
+          "spread": 6.7387
+        }
+      },
+      "marketWide": {
+        "lowN": 1092,
+        "highN": 1092,
+        "lowPrior20": -26.6451,
+        "highPrior20": 18.5807,
+        "day0": {
+          "lowN": 1092,
+          "highN": 1092,
+          "low": -5.9944,
+          "high": -0.0857,
+          "spread": -5.9087
+        },
+        "next1": {
+          "lowN": 1092,
+          "highN": 1092,
+          "low": 5.2505,
+          "high": -0.5397,
+          "spread": 5.7902
+        },
+        "next5": {
+          "lowN": 1090,
+          "highN": 1091,
+          "low": 6.8057,
+          "high": -0.7213,
+          "spread": 7.5271
+        }
+      },
+      "within": {
+        "eligibleIndustries": 180,
+        "lowN": 872,
+        "highN": 872,
+        "lowPrior20": -20.7957,
+        "highPrior20": 12.9819,
+        "day0": {
+          "lowN": 872,
+          "highN": 872,
+          "industries": 180,
+          "low": -4.3037,
+          "high": -1.586,
+          "spread": -2.7178
+        },
+        "next1": {
+          "lowN": 872,
+          "highN": 872,
+          "industries": 180,
+          "low": 3.0437,
+          "high": 0.7216,
+          "spread": 2.3222
+        },
+        "next5": {
+          "lowN": 872,
+          "highN": 870,
+          "industries": 180,
+          "low": 5.1324,
+          "high": 1.1161,
+          "spread": 4.0163
+        }
+      }
+    },
+    {
+      "date": "2026-07-21",
+      "formationStart": "2026-06-23",
+      "formationEnd": "2026-07-20",
+      "next1End": "2026-07-22",
+      "next5End": "2026-07-28",
+      "market20": -9.1205,
+      "marketDay": 3.06,
+      "sectorCount": 315,
+      "stockCount": 5469,
+      "industry": {
+        "lowN": 63,
+        "highN": 63,
+        "lowPrior20": -21.2269,
+        "highPrior20": 13.0607,
+        "day0": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 4.4559,
+          "high": -1.3961,
+          "spread": 5.852
+        },
+        "next1": {
+          "lowN": 63,
+          "highN": 63,
+          "low": -1.4554,
+          "high": 0.5506,
+          "spread": -2.006
+        },
+        "next5": {
+          "lowN": 63,
+          "highN": 63,
+          "low": -1.3649,
+          "high": 1.0155,
+          "spread": -2.3804
+        }
+      },
+      "marketWide": {
+        "lowN": 1093,
+        "highN": 1093,
+        "lowPrior20": -31.3829,
+        "highPrior20": 19.3425,
+        "day0": {
+          "lowN": 1093,
+          "highN": 1093,
+          "low": 5.5721,
+          "high": -0.7855,
+          "spread": 6.3576
+        },
+        "next1": {
+          "lowN": 1093,
+          "highN": 1093,
+          "low": -1.8657,
+          "high": 0.2512,
+          "spread": -2.1169
+        },
+        "next5": {
+          "lowN": 1092,
+          "highN": 1091,
+          "low": -1.9735,
+          "high": -0.2217,
+          "spread": -1.7518
+        }
+      },
+      "within": {
+        "eligibleIndustries": 180,
+        "lowN": 873,
+        "highN": 873,
+        "lowPrior20": -24.1738,
+        "highPrior20": 11.847,
+        "day0": {
+          "lowN": 873,
+          "highN": 873,
+          "industries": 180,
+          "low": 3.4351,
+          "high": 0.4835,
+          "spread": 2.9516
+        },
+        "next1": {
+          "lowN": 873,
+          "highN": 872,
+          "industries": 180,
+          "low": -1.2514,
+          "high": -0.2084,
+          "spread": -1.043
+        },
+        "next5": {
+          "lowN": 873,
+          "highN": 871,
+          "industries": 180,
+          "low": -0.1791,
+          "high": -0.0391,
+          "spread": -0.14
+        }
+      }
+    },
+    {
+      "date": "2026-08-04",
+      "formationStart": "2026-07-07",
+      "formationEnd": "2026-08-03",
+      "next1End": "2026-08-05",
+      "next5End": "2026-08-11",
+      "market20": -6.1802,
+      "marketDay": 1.27,
+      "sectorCount": 315,
+      "stockCount": 5480,
+      "industry": {
+        "lowN": 63,
+        "highN": 63,
+        "lowPrior20": -16.5462,
+        "highPrior20": 15.0877,
+        "day0": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 3.6841,
+          "high": -0.4046,
+          "spread": 4.0887
+        },
+        "next1": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 3.6988,
+          "high": 0.2564,
+          "spread": 3.4423
+        },
+        "next5": {
+          "lowN": 63,
+          "highN": 63,
+          "low": 7.7361,
+          "high": 0.9432,
+          "spread": 6.7928
+        }
+      },
+      "marketWide": {
+        "lowN": 1096,
+        "highN": 1096,
+        "lowPrior20": -29.4079,
+        "highPrior20": 19.5674,
+        "day0": {
+          "lowN": 1096,
+          "highN": 1096,
+          "low": 5.6777,
+          "high": 0.1307,
+          "spread": 5.547
+        },
+        "next1": {
+          "lowN": 1096,
+          "highN": 1096,
+          "low": 5.1793,
+          "high": 0.2836,
+          "spread": 4.8957
+        },
+        "next5": {
+          "lowN": 1096,
+          "highN": 1096,
+          "low": 10.6054,
+          "high": 0.9047,
+          "spread": 9.7007
+        }
+      },
+      "within": {
+        "eligibleIndustries": 181,
+        "lowN": 876,
+        "highN": 876,
+        "lowPrior20": -20.2511,
+        "highPrior20": 15.5758,
+        "day0": {
+          "lowN": 876,
+          "highN": 875,
+          "industries": 181,
+          "low": 4.1441,
+          "high": 0.3793,
+          "spread": 3.7648
+        },
+        "next1": {
+          "lowN": 876,
+          "highN": 876,
+          "industries": 181,
+          "low": 3.9542,
+          "high": 0.769,
+          "spread": 3.1852
+        },
+        "next5": {
+          "lowN": 876,
+          "highN": 876,
+          "industries": 181,
+          "low": 8.4844,
+          "high": 2.2796,
+          "spread": 6.2049
+        }
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "formationStart": "2026-09-17",
+      "formationEnd": "2026-10-22",
+      "next1End": "2026-10-26",
+      "next5End": "2026-10-30",
+      "market20": -9.9413,
+      "marketDay": 1.71,
+      "sectorCount": 313,
+      "stockCount": 5531,
+      "industry": {
+        "lowN": 62,
+        "highN": 62,
+        "lowPrior20": -6.6879,
+        "highPrior20": 12.432,
+        "day0": {
+          "lowN": 62,
+          "highN": 62,
+          "low": 1.7193,
+          "high": 1.2898,
+          "spread": 0.4295
+        },
+        "next1": {
+          "lowN": 62,
+          "highN": 62,
+          "low": -1.9644,
+          "high": 0.6517,
+          "spread": -2.6161
+        },
+        "next5": {
+          "lowN": 62,
+          "highN": 62,
+          "low": -9.3201,
+          "high": -3.8923,
+          "spread": -5.4278
+        }
+      },
+      "marketWide": {
+        "lowN": 1106,
+        "highN": 1106,
+        "lowPrior20": -14.5797,
+        "highPrior20": 19.7297,
+        "day0": {
+          "lowN": 1106,
+          "highN": 1106,
+          "low": 1.9358,
+          "high": 2.0686,
+          "spread": -0.1328
+        },
+        "next1": {
+          "lowN": 1105,
+          "highN": 1104,
+          "low": -2.4057,
+          "high": -0.0476,
+          "spread": -2.3582
+        },
+        "next5": {
+          "lowN": 1104,
+          "highN": 1104,
+          "low": -10.7007,
+          "high": -6.0291,
+          "spread": -4.6716
+        }
+      },
+      "within": {
+        "eligibleIndustries": 184,
+        "lowN": 893,
+        "highN": 893,
+        "lowPrior20": -11.1158,
+        "highPrior20": 17.8771,
+        "day0": {
+          "lowN": 893,
+          "highN": 893,
+          "industries": 184,
+          "low": 1.6251,
+          "high": 1.5006,
+          "spread": 0.1245
+        },
+        "next1": {
+          "lowN": 892,
+          "highN": 891,
+          "industries": 184,
+          "low": -1.4217,
+          "high": -0.5934,
+          "spread": -0.8283
+        },
+        "next5": {
+          "lowN": 891,
+          "highN": 891,
+          "industries": 184,
+          "low": -8.6777,
+          "high": -6.4385,
+          "spread": -2.2393
+        }
+      }
+    }
+  ]
+}

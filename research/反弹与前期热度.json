@@ -1,0 +1,1445 @@
+{
+  "rosterDate": "2026-11-30",
+  "sectorDateRange": [
+    "2026-09-29",
+    "2026-11-30"
+  ],
+  "industryCount": 337,
+  "stockCount": 5584,
+  "inputSha256": {
+    "stockDaily": "4f43b24f6f837a9778d233c040fdb545ddad0ecf8463e768cfab1d2b86abbec9",
+    "industryCloses": "eff8094470e336996a2ca3d31339a5b66fe8ef2590d5257370b310347d2d7019",
+    "marketReturns": "cc975c15407522358d6691e871af38e7f582fbbf0940d40fb724c814a2be6186"
+  },
+  "market": "沪深300",
+  "scope": "同期快照名册，行业成交额由完整同窗成分共同面板加总（万元），要求行业名册覆盖至少2/3且有3只；行业收盘采用东方财富行业指数。",
+  "conditions": "沪深300当日涨≥1%、昨收较近20个已完成收盘最高点回撤≥3%。超跌为行业同期回撤≥5%且处于最深20%。实际领涨为当天收益前20%。边界并列全部保留。",
+  "signalDefinition": "shareHeat为行业最近若干日成交金额占全市场共同面板比例的均值除以此前不重叠日均占比，升温最快20%为热；amountLevel以最近成交份额最高20%为热。行业内以个股本身前后成交额均值比的前20%为热。",
+  "stockScope": "行业内至少10只具有完整形成期成交额，个股结局仅统计有当日行情的股票。以行业内当日可观察收益的前20%定义板内领涨。汇总股票日等权，规模大的行业权重较高。",
+  "returns": "event为当日描述；next1/next5从当日收盘后计算1/5交易日收盘回报。报告先按观察组内等权再按有后续行情的事件等权。零收益计平，缺失排除。",
+  "studies": {
+    "primary5on15": {
+      "short": 5,
+      "long": 15,
+      "events": [
+        {
+          "day": "2026-11-27",
+          "marketPct": 4.17,
+          "formationStart": "2026-10-30",
+          "priorThrough": "2026-11-26",
+          "recentFrom": "2026-11-20",
+          "sectors": 315,
+          "matchedAmountStocks": 5551,
+          "universeStocks": 5584,
+          "dayLeaders": 63,
+          "cuts": {
+            "drawdownPct": 19.8147,
+            "heat": 1.1386,
+            "levelPct": 0.4371,
+            "leadPct": 8.3128
+          },
+          "shareHeat": {
+            "deepHot": {
+              "n": 1,
+              "leaders": 1,
+              "event": {
+                "n": 1,
+                "sumPct": 10.5025,
+                "up": 1
+              },
+              "next1": {
+                "n": 1,
+                "sumPct": 3.2484,
+                "up": 1
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "deepOnly": {
+              "n": 62,
+              "leaders": 34,
+              "event": {
+                "n": 62,
+                "sumPct": 556.2274,
+                "up": 62
+              },
+              "next1": {
+                "n": 62,
+                "sumPct": 311.3641,
+                "up": 62
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "hotOnly": {
+              "n": 62,
+              "leaders": 4,
+              "event": {
+                "n": 62,
+                "sumPct": 284.5639,
+                "up": 59
+              },
+              "next1": {
+                "n": 62,
+                "sumPct": 145.9435,
+                "up": 55
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "other": {
+              "n": 190,
+              "leaders": 24,
+              "event": {
+                "n": 190,
+                "sumPct": 1039.2743,
+                "up": 187
+              },
+              "next1": {
+                "n": 190,
+                "sumPct": 481.2327,
+                "up": 182
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            }
+          },
+          "amountLevel": {
+            "deepHot": {
+              "n": 26,
+              "leaders": 19,
+              "event": {
+                "n": 26,
+                "sumPct": 268.3345,
+                "up": 26
+              },
+              "next1": {
+                "n": 26,
+                "sumPct": 150.0828,
+                "up": 26
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "deepOnly": {
+              "n": 37,
+              "leaders": 16,
+              "event": {
+                "n": 37,
+                "sumPct": 298.3954,
+                "up": 37
+              },
+              "next1": {
+                "n": 37,
+                "sumPct": 164.5297,
+                "up": 37
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "hotOnly": {
+              "n": 37,
+              "leaders": 15,
+              "event": {
+                "n": 37,
+                "sumPct": 273.3,
+                "up": 34
+              },
+              "next1": {
+                "n": 37,
+                "sumPct": 136.2433,
+                "up": 33
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "other": {
+              "n": 215,
+              "leaders": 13,
+              "event": {
+                "n": 215,
+                "sumPct": 1050.5382,
+                "up": 212
+              },
+              "next1": {
+                "n": 215,
+                "sumPct": 490.9329,
+                "up": 204
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            }
+          },
+          "stockBuckets": {
+            "all": {
+              "hot": {
+                "n": 1024,
+                "leaders": 193,
+                "event": {
+                  "n": 1024,
+                  "sumPct": 7241.64,
+                  "up": 975
+                },
+                "next1": {
+                  "n": 1024,
+                  "sumPct": 3552.62,
+                  "up": 888
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 3759,
+                "leaders": 845,
+                "event": {
+                  "n": 3759,
+                  "sumPct": 29722.43,
+                  "up": 3675
+                },
+                "next1": {
+                  "n": 3759,
+                  "sumPct": 15460.02,
+                  "up": 3414
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            },
+            "withinDeepHot": {
+              "hot": {
+                "n": 0,
+                "leaders": 0,
+                "event": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                },
+                "next1": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 0,
+                "leaders": 0,
+                "event": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                },
+                "next1": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            },
+            "withinDeepHighShare": {
+              "hot": {
+                "n": 206,
+                "leaders": 40,
+                "event": {
+                  "n": 206,
+                  "sumPct": 2038.95,
+                  "up": 205
+                },
+                "next1": {
+                  "n": 206,
+                  "sumPct": 1126.18,
+                  "up": 198
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 776,
+                "leaders": 167,
+                "event": {
+                  "n": 776,
+                  "sumPct": 8175.67,
+                  "up": 776
+                },
+                "next1": {
+                  "n": 776,
+                  "sumPct": 4588.35,
+                  "up": 765
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            }
+          },
+          "strongestOutsideBoth": [
+            {
+              "id": "BK1326",
+              "name": "半导体设备",
+              "eventPct": 17.6039,
+              "drawdownPct": 18.1981,
+              "heat": 1.0179
+            },
+            {
+              "id": "BK1325",
+              "name": "半导体材料",
+              "eventPct": 16.565,
+              "drawdownPct": 21.0215,
+              "heat": 0.9202
+            },
+            {
+              "id": "BK1329",
+              "name": "集成电路制造",
+              "eventPct": 16.4854,
+              "drawdownPct": 8.1588,
+              "heat": 1.5477
+            },
+            {
+              "id": "BK1332",
+              "name": "电子化学品Ⅲ",
+              "eventPct": 14.7403,
+              "drawdownPct": 18.3307,
+              "heat": 1.2252
+            },
+            {
+              "id": "BK1328",
+              "name": "集成电路封测",
+              "eventPct": 14.552,
+              "drawdownPct": 13.4133,
+              "heat": 1.0922
+            }
+          ],
+          "marketPriorDrawdownPct": 5.1695
+        }
+      ],
+      "summary": {
+        "shareHeat": {
+          "deepHot": {
+            "events": 1,
+            "rows": 1,
+            "leaders": 1,
+            "leaderCoveragePct": 1.5873,
+            "leaderHitPct": 100,
+            "event": {
+              "events": 1,
+              "rows": 1,
+              "meanPct": 10.5025,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 1,
+              "rows": 1,
+              "meanPct": 3.2484,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "deepOnly": {
+            "events": 1,
+            "rows": 62,
+            "leaders": 34,
+            "leaderCoveragePct": 53.9683,
+            "leaderHitPct": 54.8387,
+            "event": {
+              "events": 1,
+              "rows": 62,
+              "meanPct": 8.9714,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 1,
+              "rows": 62,
+              "meanPct": 5.022,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "hotOnly": {
+            "events": 1,
+            "rows": 62,
+            "leaders": 4,
+            "leaderCoveragePct": 6.3492,
+            "leaderHitPct": 6.4516,
+            "event": {
+              "events": 1,
+              "rows": 62,
+              "meanPct": 4.5897,
+              "upPct": 95.1613
+            },
+            "next1": {
+              "events": 1,
+              "rows": 62,
+              "meanPct": 2.3539,
+              "upPct": 88.7097
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "other": {
+            "events": 1,
+            "rows": 190,
+            "leaders": 24,
+            "leaderCoveragePct": 38.0952,
+            "leaderHitPct": 12.6316,
+            "event": {
+              "events": 1,
+              "rows": 190,
+              "meanPct": 5.4699,
+              "upPct": 98.4211
+            },
+            "next1": {
+              "events": 1,
+              "rows": 190,
+              "meanPct": 2.5328,
+              "upPct": 95.7895
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          }
+        },
+        "amountLevel": {
+          "deepHot": {
+            "events": 1,
+            "rows": 26,
+            "leaders": 19,
+            "leaderCoveragePct": 30.1587,
+            "leaderHitPct": 73.0769,
+            "event": {
+              "events": 1,
+              "rows": 26,
+              "meanPct": 10.3206,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 1,
+              "rows": 26,
+              "meanPct": 5.7724,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "deepOnly": {
+            "events": 1,
+            "rows": 37,
+            "leaders": 16,
+            "leaderCoveragePct": 25.3968,
+            "leaderHitPct": 43.2432,
+            "event": {
+              "events": 1,
+              "rows": 37,
+              "meanPct": 8.0647,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 1,
+              "rows": 37,
+              "meanPct": 4.4467,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "hotOnly": {
+            "events": 1,
+            "rows": 37,
+            "leaders": 15,
+            "leaderCoveragePct": 23.8095,
+            "leaderHitPct": 40.5405,
+            "event": {
+              "events": 1,
+              "rows": 37,
+              "meanPct": 7.3865,
+              "upPct": 91.8919
+            },
+            "next1": {
+              "events": 1,
+              "rows": 37,
+              "meanPct": 3.6823,
+              "upPct": 89.1892
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          },
+          "other": {
+            "events": 1,
+            "rows": 215,
+            "leaders": 13,
+            "leaderCoveragePct": 20.6349,
+            "leaderHitPct": 6.0465,
+            "event": {
+              "events": 1,
+              "rows": 215,
+              "meanPct": 4.8862,
+              "upPct": 98.6047
+            },
+            "next1": {
+              "events": 1,
+              "rows": 215,
+              "meanPct": 2.2834,
+              "upPct": 94.8837
+            },
+            "next5": {
+              "events": 0,
+              "rows": 0,
+              "meanPct": null,
+              "upPct": null
+            }
+          }
+        }
+      }
+    },
+    "sensitivity3on5": {
+      "short": 3,
+      "long": 5,
+      "events": [
+        {
+          "day": "2026-11-04",
+          "marketPct": 2.31,
+          "formationStart": "2026-10-23",
+          "priorThrough": "2026-11-03",
+          "recentFrom": "2026-10-30",
+          "sectors": 315,
+          "matchedAmountStocks": 5562,
+          "universeStocks": 5584,
+          "dayLeaders": 63,
+          "cuts": {
+            "drawdownPct": 16.1433,
+            "heat": 1.2202,
+            "levelPct": 0.4494,
+            "leadPct": 3.4108
+          },
+          "shareHeat": {
+            "deepHot": {
+              "n": 5,
+              "leaders": 4,
+              "event": {
+                "n": 5,
+                "sumPct": 31.8117,
+                "up": 5
+              },
+              "next1": {
+                "n": 5,
+                "sumPct": 19.7412,
+                "up": 5
+              },
+              "next5": {
+                "n": 5,
+                "sumPct": 23.9863,
+                "up": 5
+              }
+            },
+            "deepOnly": {
+              "n": 58,
+              "leaders": 36,
+              "event": {
+                "n": 58,
+                "sumPct": 279.0555,
+                "up": 57
+              },
+              "next1": {
+                "n": 58,
+                "sumPct": 142.7815,
+                "up": 57
+              },
+              "next5": {
+                "n": 58,
+                "sumPct": 213.3584,
+                "up": 56
+              }
+            },
+            "hotOnly": {
+              "n": 58,
+              "leaders": 4,
+              "event": {
+                "n": 58,
+                "sumPct": 48.8138,
+                "up": 39
+              },
+              "next1": {
+                "n": 58,
+                "sumPct": 101.5001,
+                "up": 49
+              },
+              "next5": {
+                "n": 58,
+                "sumPct": 76.0264,
+                "up": 37
+              }
+            },
+            "other": {
+              "n": 194,
+              "leaders": 19,
+              "event": {
+                "n": 194,
+                "sumPct": 312.9757,
+                "up": 174
+              },
+              "next1": {
+                "n": 194,
+                "sumPct": 417.6418,
+                "up": 184
+              },
+              "next5": {
+                "n": 194,
+                "sumPct": 572.6043,
+                "up": 162
+              }
+            }
+          },
+          "amountLevel": {
+            "deepHot": {
+              "n": 27,
+              "leaders": 26,
+              "event": {
+                "n": 27,
+                "sumPct": 202.268,
+                "up": 27
+              },
+              "next1": {
+                "n": 27,
+                "sumPct": 59.913,
+                "up": 26
+              },
+              "next5": {
+                "n": 27,
+                "sumPct": 118.3865,
+                "up": 26
+              }
+            },
+            "deepOnly": {
+              "n": 36,
+              "leaders": 14,
+              "event": {
+                "n": 36,
+                "sumPct": 108.5992,
+                "up": 35
+              },
+              "next1": {
+                "n": 36,
+                "sumPct": 102.6098,
+                "up": 36
+              },
+              "next5": {
+                "n": 36,
+                "sumPct": 118.9582,
+                "up": 35
+              }
+            },
+            "hotOnly": {
+              "n": 36,
+              "leaders": 11,
+              "event": {
+                "n": 36,
+                "sumPct": 88.3917,
+                "up": 31
+              },
+              "next1": {
+                "n": 36,
+                "sumPct": 70.1782,
+                "up": 30
+              },
+              "next5": {
+                "n": 36,
+                "sumPct": 107.2941,
+                "up": 28
+              }
+            },
+            "other": {
+              "n": 216,
+              "leaders": 12,
+              "event": {
+                "n": 216,
+                "sumPct": 273.3978,
+                "up": 182
+              },
+              "next1": {
+                "n": 216,
+                "sumPct": 448.9637,
+                "up": 203
+              },
+              "next5": {
+                "n": 216,
+                "sumPct": 541.3366,
+                "up": 171
+              }
+            }
+          },
+          "stockBuckets": {
+            "all": {
+              "hot": {
+                "n": 1029,
+                "leaders": 204,
+                "event": {
+                  "n": 1029,
+                  "sumPct": 2771.17,
+                  "up": 803
+                },
+                "next1": {
+                  "n": 1029,
+                  "sumPct": 2090.71,
+                  "up": 848
+                },
+                "next5": {
+                  "n": 1029,
+                  "sumPct": 3263.8622,
+                  "up": 693
+                }
+              },
+              "other": {
+                "n": 3764,
+                "leaders": 831,
+                "event": {
+                  "n": 3764,
+                  "sumPct": 11984.36,
+                  "up": 3314
+                },
+                "next1": {
+                  "n": 3763,
+                  "sumPct": 9198.96,
+                  "up": 3364
+                },
+                "next5": {
+                  "n": 3761,
+                  "sumPct": 14026.6298,
+                  "up": 2915
+                }
+              }
+            },
+            "withinDeepHot": {
+              "hot": {
+                "n": 14,
+                "leaders": 3,
+                "event": {
+                  "n": 14,
+                  "sumPct": 82.55,
+                  "up": 12
+                },
+                "next1": {
+                  "n": 14,
+                  "sumPct": 38.88,
+                  "up": 11
+                },
+                "next5": {
+                  "n": 14,
+                  "sumPct": 27.6765,
+                  "up": 8
+                }
+              },
+              "other": {
+                "n": 54,
+                "leaders": 11,
+                "event": {
+                  "n": 54,
+                  "sumPct": 289.44,
+                  "up": 51
+                },
+                "next1": {
+                  "n": 54,
+                  "sumPct": 148.28,
+                  "up": 49
+                },
+                "next5": {
+                  "n": 54,
+                  "sumPct": 175.2571,
+                  "up": 44
+                }
+              }
+            },
+            "withinDeepHighShare": {
+              "hot": {
+                "n": 174,
+                "leaders": 35,
+                "event": {
+                  "n": 174,
+                  "sumPct": 1124.54,
+                  "up": 164
+                },
+                "next1": {
+                  "n": 174,
+                  "sumPct": 371.43,
+                  "up": 144
+                },
+                "next5": {
+                  "n": 174,
+                  "sumPct": 721.1338,
+                  "up": 135
+                }
+              },
+              "other": {
+                "n": 651,
+                "leaders": 141,
+                "event": {
+                  "n": 651,
+                  "sumPct": 4654.23,
+                  "up": 643
+                },
+                "next1": {
+                  "n": 651,
+                  "sumPct": 1603.22,
+                  "up": 569
+                },
+                "next5": {
+                  "n": 650,
+                  "sumPct": 3334.4401,
+                  "up": 567
+                }
+              }
+            }
+          },
+          "strongestOutsideBoth": [
+            {
+              "id": "BK1326",
+              "name": "半导体设备",
+              "eventPct": 15.2171,
+              "drawdownPct": 35.1975,
+              "heat": 0.9385
+            },
+            {
+              "id": "BK1325",
+              "name": "半导体材料",
+              "eventPct": 11.8946,
+              "drawdownPct": 31.8801,
+              "heat": 0.9382
+            },
+            {
+              "id": "BK1329",
+              "name": "集成电路制造",
+              "eventPct": 10.6299,
+              "drawdownPct": 25.1663,
+              "heat": 0.9227
+            },
+            {
+              "id": "BK1331",
+              "name": "数字芯片设计",
+              "eventPct": 10.2899,
+              "drawdownPct": 23.4325,
+              "heat": 0.87
+            },
+            {
+              "id": "BK1328",
+              "name": "集成电路封测",
+              "eventPct": 9.3019,
+              "drawdownPct": 26.958,
+              "heat": 0.7312
+            }
+          ],
+          "marketPriorDrawdownPct": 8.0242
+        },
+        {
+          "day": "2026-11-27",
+          "marketPct": 4.17,
+          "formationStart": "2026-11-17",
+          "priorThrough": "2026-11-26",
+          "recentFrom": "2026-11-24",
+          "sectors": 315,
+          "matchedAmountStocks": 5564,
+          "universeStocks": 5584,
+          "dayLeaders": 63,
+          "cuts": {
+            "drawdownPct": 19.8147,
+            "heat": 1.133,
+            "levelPct": 0.4321,
+            "leadPct": 8.3128
+          },
+          "shareHeat": {
+            "deepHot": {
+              "n": 13,
+              "leaders": 7,
+              "event": {
+                "n": 13,
+                "sumPct": 112.9324,
+                "up": 13
+              },
+              "next1": {
+                "n": 13,
+                "sumPct": 66.6326,
+                "up": 13
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "deepOnly": {
+              "n": 50,
+              "leaders": 28,
+              "event": {
+                "n": 50,
+                "sumPct": 453.7975,
+                "up": 50
+              },
+              "next1": {
+                "n": 50,
+                "sumPct": 247.98,
+                "up": 50
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "hotOnly": {
+              "n": 50,
+              "leaders": 4,
+              "event": {
+                "n": 50,
+                "sumPct": 229.3659,
+                "up": 48
+              },
+              "next1": {
+                "n": 50,
+                "sumPct": 125.8001,
+                "up": 47
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "other": {
+              "n": 202,
+              "leaders": 24,
+              "event": {
+                "n": 202,
+                "sumPct": 1094.4724,
+                "up": 198
+              },
+              "next1": {
+                "n": 202,
+                "sumPct": 501.3761,
+                "up": 190
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            }
+          },
+          "amountLevel": {
+            "deepHot": {
+              "n": 28,
+              "leaders": 21,
+              "event": {
+                "n": 28,
+                "sumPct": 289.6551,
+                "up": 28
+              },
+              "next1": {
+                "n": 28,
+                "sumPct": 162.5046,
+                "up": 28
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "deepOnly": {
+              "n": 35,
+              "leaders": 14,
+              "event": {
+                "n": 35,
+                "sumPct": 277.0748,
+                "up": 35
+              },
+              "next1": {
+                "n": 35,
+                "sumPct": 152.108,
+                "up": 35
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "hotOnly": {
+              "n": 35,
+              "leaders": 15,
+              "event": {
+                "n": 35,
+                "sumPct": 263.8618,
+                "up": 32
+              },
+              "next1": {
+                "n": 35,
+                "sumPct": 130.9921,
+                "up": 31
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            },
+            "other": {
+              "n": 217,
+              "leaders": 13,
+              "event": {
+                "n": 217,
+                "sumPct": 1059.9764,
+                "up": 214
+              },
+              "next1": {
+                "n": 217,
+                "sumPct": 496.1841,
+                "up": 206
+              },
+              "next5": {
+                "n": 0,
+                "sumPct": 0,
+                "up": 0
+              }
+            }
+          },
+          "stockBuckets": {
+            "all": {
+              "hot": {
+                "n": 1028,
+                "leaders": 241,
+                "event": {
+                  "n": 1028,
+                  "sumPct": 7677.21,
+                  "up": 993
+                },
+                "next1": {
+                  "n": 1028,
+                  "sumPct": 4061.14,
+                  "up": 897
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 3764,
+                "leaders": 801,
+                "event": {
+                  "n": 3764,
+                  "sumPct": 29358.39,
+                  "up": 3666
+                },
+                "next1": {
+                  "n": 3764,
+                  "sumPct": 14996.5,
+                  "up": 3413
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            },
+            "withinDeepHot": {
+              "hot": {
+                "n": 58,
+                "leaders": 21,
+                "event": {
+                  "n": 58,
+                  "sumPct": 614.82,
+                  "up": 57
+                },
+                "next1": {
+                  "n": 58,
+                  "sumPct": 395.54,
+                  "up": 56
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 213,
+                "leaders": 37,
+                "event": {
+                  "n": 213,
+                  "sumPct": 1996.91,
+                  "up": 213
+                },
+                "next1": {
+                  "n": 213,
+                  "sumPct": 1175.63,
+                  "up": 211
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            },
+            "withinDeepHighShare": {
+              "hot": {
+                "n": 219,
+                "leaders": 56,
+                "event": {
+                  "n": 219,
+                  "sumPct": 2314.33,
+                  "up": 218
+                },
+                "next1": {
+                  "n": 219,
+                  "sumPct": 1280.18,
+                  "up": 212
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              },
+              "other": {
+                "n": 817,
+                "leaders": 164,
+                "event": {
+                  "n": 817,
+                  "sumPct": 8485.02,
+                  "up": 817
+                },
+                "next1": {
+                  "n": 817,
+                  "sumPct": 4768.28,
+                  "up": 805
+                },
+                "next5": {
+                  "n": 0,
+                  "sumPct": 0,
+                  "up": 0
+                }
+              }
+            }
+          },
+          "strongestOutsideBoth": [
+            {
+              "id": "BK1326",
+              "name": "半导体设备",
+              "eventPct": 17.6039,
+              "drawdownPct": 18.1981,
+              "heat": 0.8405
+            },
+            {
+              "id": "BK1325",
+              "name": "半导体材料",
+              "eventPct": 16.565,
+              "drawdownPct": 21.0215,
+              "heat": 0.8069
+            },
+            {
+              "id": "BK1329",
+              "name": "集成电路制造",
+              "eventPct": 16.4854,
+              "drawdownPct": 8.1588,
+              "heat": 0.896
+            },
+            {
+              "id": "BK1332",
+              "name": "电子化学品Ⅲ",
+              "eventPct": 14.7403,
+              "drawdownPct": 18.3307,
+              "heat": 0.9995
+            },
+            {
+              "id": "BK1328",
+              "name": "集成电路封测",
+              "eventPct": 14.552,
+              "drawdownPct": 13.4133,
+              "heat": 0.8124
+            }
+          ],
+          "marketPriorDrawdownPct": 5.1695
+        }
+      ],
+      "summary": {
+        "shareHeat": {
+          "deepHot": {
+            "events": 2,
+            "rows": 18,
+            "leaders": 11,
+            "leaderCoveragePct": 8.7302,
+            "leaderHitPct": 66.9231,
+            "event": {
+              "events": 2,
+              "rows": 18,
+              "meanPct": 7.5247,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 2,
+              "rows": 18,
+              "meanPct": 4.5369,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 1,
+              "rows": 5,
+              "meanPct": 4.7973,
+              "upPct": 100
+            }
+          },
+          "deepOnly": {
+            "events": 2,
+            "rows": 108,
+            "leaders": 64,
+            "leaderCoveragePct": 50.7937,
+            "leaderHitPct": 59.0345,
+            "event": {
+              "events": 2,
+              "rows": 108,
+              "meanPct": 6.9436,
+              "upPct": 99.1379
+            },
+            "next1": {
+              "events": 2,
+              "rows": 108,
+              "meanPct": 3.7107,
+              "upPct": 99.1379
+            },
+            "next5": {
+              "events": 1,
+              "rows": 58,
+              "meanPct": 3.6786,
+              "upPct": 96.5517
+            }
+          },
+          "hotOnly": {
+            "events": 2,
+            "rows": 108,
+            "leaders": 8,
+            "leaderCoveragePct": 6.3492,
+            "leaderHitPct": 7.4483,
+            "event": {
+              "events": 2,
+              "rows": 108,
+              "meanPct": 2.7145,
+              "upPct": 81.6207
+            },
+            "next1": {
+              "events": 2,
+              "rows": 108,
+              "meanPct": 2.133,
+              "upPct": 89.2414
+            },
+            "next5": {
+              "events": 1,
+              "rows": 58,
+              "meanPct": 1.3108,
+              "upPct": 63.7931
+            }
+          },
+          "other": {
+            "events": 2,
+            "rows": 396,
+            "leaders": 43,
+            "leaderCoveragePct": 34.127,
+            "leaderHitPct": 10.8375,
+            "event": {
+              "events": 2,
+              "rows": 396,
+              "meanPct": 3.5157,
+              "upPct": 93.8553
+            },
+            "next1": {
+              "events": 2,
+              "rows": 396,
+              "meanPct": 2.3174,
+              "upPct": 94.4524
+            },
+            "next5": {
+              "events": 1,
+              "rows": 194,
+              "meanPct": 2.9516,
+              "upPct": 83.5052
+            }
+          }
+        },
+        "amountLevel": {
+          "deepHot": {
+            "events": 2,
+            "rows": 55,
+            "leaders": 47,
+            "leaderCoveragePct": 37.3016,
+            "leaderHitPct": 85.6481,
+            "event": {
+              "events": 2,
+              "rows": 55,
+              "meanPct": 8.9181,
+              "upPct": 100
+            },
+            "next1": {
+              "events": 2,
+              "rows": 55,
+              "meanPct": 4.0114,
+              "upPct": 98.1481
+            },
+            "next5": {
+              "events": 1,
+              "rows": 27,
+              "meanPct": 4.3847,
+              "upPct": 96.2963
+            }
+          },
+          "deepOnly": {
+            "events": 2,
+            "rows": 71,
+            "leaders": 28,
+            "leaderCoveragePct": 22.2222,
+            "leaderHitPct": 39.4444,
+            "event": {
+              "events": 2,
+              "rows": 71,
+              "meanPct": 5.4665,
+              "upPct": 98.6111
+            },
+            "next1": {
+              "events": 2,
+              "rows": 71,
+              "meanPct": 3.5981,
+              "upPct": 100
+            },
+            "next5": {
+              "events": 1,
+              "rows": 36,
+              "meanPct": 3.3044,
+              "upPct": 97.2222
+            }
+          },
+          "hotOnly": {
+            "events": 2,
+            "rows": 71,
+            "leaders": 26,
+            "leaderCoveragePct": 20.6349,
+            "leaderHitPct": 36.7063,
+            "event": {
+              "events": 2,
+              "rows": 71,
+              "meanPct": 4.9971,
+              "upPct": 88.7698
+            },
+            "next1": {
+              "events": 2,
+              "rows": 71,
+              "meanPct": 2.846,
+              "upPct": 85.9524
+            },
+            "next5": {
+              "events": 1,
+              "rows": 36,
+              "meanPct": 2.9804,
+              "upPct": 77.7778
+            }
+          },
+          "other": {
+            "events": 2,
+            "rows": 433,
+            "leaders": 25,
+            "leaderCoveragePct": 19.8413,
+            "leaderHitPct": 5.7732,
+            "event": {
+              "events": 2,
+              "rows": 433,
+              "meanPct": 3.0752,
+              "upPct": 91.4384
+            },
+            "next1": {
+              "events": 2,
+              "rows": 433,
+              "meanPct": 2.1825,
+              "upPct": 94.4562
+            },
+            "next5": {
+              "events": 1,
+              "rows": 216,
+              "meanPct": 2.5062,
+              "upPct": 79.1667
+            }
+          }
+        }
+      }
+    }
+  }
+}

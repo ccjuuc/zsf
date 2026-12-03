@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>择时笺</title>
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="brand"><img class="mark" src="brand-mark.png" alt="">择时笺</div>
+      <span class="header-context" id="headerContext" aria-hidden="true">核对委托</span>
+    </div>
+    <nav aria-label="交易助手">
+      <button class="header-action" id="openRules" type="button">设置<span aria-hidden="true"> ›</span></button>
+    </nav>
+  </header>
+  <main>
+    <section id="orderPage" aria-labelledby="orderTitle">
+      <h1 id="orderTitle" class="sr-only" tabindex="-1">核对委托</h1>
+      <button class="setup-link" id="setupNeeded" type="button" hidden></button>
+      <div class="card share-hero">
+        <p class="subhead" id="shareStatus" role="status">从安卓分享菜单发送委托截图，也可以手动填写。</p>
+        <button class="primary screenshot-action" id="reviewScreenshot" aria-describedby="screenshotReviewStatus imageUploadNote" type="button" hidden>直接用截图分析</button>
+        <p class="subhead" id="screenshotReviewStatus" role="status" hidden></p>
+        <p class="hint" id="imageUploadNote" hidden>点按即将整张图和交易摘要发给 OpenAI，按 API 用量计费。</p>
+        <div class="actions source-actions">
+          <button class="secondary" id="pickImage" type="button">选择截图</button>
+          <button class="secondary" id="showImage" type="button" hidden>对照原图</button>
+        </div>
+      </div>
+      <details id="manualOrder" open>
+      <summary id="manualToggle" hidden>手动核对委托（可选）</summary>
+      <form id="orderForm" autocomplete="off" novalidate>
+        <fieldset id="orderFields">
+          <legend class="sr-only">待核对的委托信息</legend>
+          <div class="card">
+            <fieldset class="direction">
+              <legend>委托方向</legend>
+              <div class="segmented">
+                <label><input type="radio" name="side" value="买入"><span>买入</span></label>
+                <label><input type="radio" name="side" value="卖出"><span>卖出</span></label>
+              </div>
+            </fieldset>
+            <label class="field" for="code">证券代码 <small id="manualStockName" hidden></small>
+              <input id="code" type="text" inputmode="numeric" placeholder="6 位 A 股代码" maxlength="12">
+            </label>
+            <button type="button" id="openNoteOrder" class="note-link" hidden>在股票笔记中核对计划 ›</button>
+            <div class="columns">
+              <label class="field" for="price">委托价格 <small>元</small>
+                <input id="price" type="text" inputmode="decimal" placeholder="0.00" maxlength="24">
+              </label>
+              <label class="field" for="quantity">委托数量 <small>股</small>
+                <input id="quantity" type="text" inputmode="numeric" placeholder="0" maxlength="24">
+              </label>
+            </div>
+            <label class="market-choice"><input type="checkbox" id="market">市价委托（价格未定）</label>
+          </div>
+          <div class="card discipline" id="buyPlan" hidden>
+            <h2>买入前自查</h2>
+            <fieldset>
+              <legend>计划中的买入条件满足了吗？</legend>
+              <div class="choices">
+                <label><input type="radio" name="entry" value="met"><span>已满足</span></label>
+                <label><input type="radio" name="entry" value="unmet"><span>未满足</span></label>
+                <label><input type="radio" name="entry" value="unknown"><span>还不确定</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>你明确什么情况下要退出这笔交易吗？</legend>
+              <div class="choices">
+                <label><input type="radio" name="exit" value="defined"><span>已明确</span></label>
+                <label><input type="radio" name="exit" value="unknown"><span>还没定</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="card discipline" id="sellPlan" hidden>
+            <h2>卖出前自查</h2>
+            <fieldset>
+              <legend>这次卖出的主要原因是什么？</legend>
+              <div class="choices">
+                <label><input type="radio" name="sellReason" value="trigger"><span>触发退出条件</span></label>
+                <label><input type="radio" name="sellReason" value="risk"><span>主动降低风险</span></label>
+                <label><input type="radio" name="sellReason" value="other"><span>其他或未确定</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div id="accountFields" class="card" hidden>
+            <h2>核算买入后仓位</h2>
+            <p class="hint">填写本次委托前的金额。缺少任一金额时，单股仓位会标记为待核对。</p>
+            <label class="field" for="assets">账户总资产 <small>元</small>
+              <input id="assets" type="text" inputmode="decimal" placeholder="总资产，含现金" maxlength="24">
+            </label>
+            <label class="field" for="holding">该股当前持仓市值 <small>元</small>
+              <input id="holding" type="text" inputmode="decimal" placeholder="未持有请填 0" maxlength="24">
+            </label>
+          </div>
+          <p class="error" id="orderError" role="alert" hidden></p>
+          <button class="primary" type="submit">已核对，请 GPT 分析</button>
+          <p class="hint data-note" id="dataNote"></p>
+        </fieldset>
+      </form>
+      <p class="footnote" id="orderRules"></p>
+      </details>
+    </section>
+    <section id="radarPage" aria-labelledby="radarTitle" hidden>
+      <button id="returnToOrderReport" type="button" class="back" hidden>‹ 返回委托分析</button>
+      <h1 id="radarTitle" class="sr-only" tabindex="-1">盘中大盘</h1>
+      <div id="radarLiveArea">
+        <div class="radar-toolbar">
+          <p class="subhead" id="radarStatus" role="status"></p>
+          <button type="button" class="secondary" id="radarRefresh">刷新行情</button>
+        </div>
+        <div id="radarSnapshot" class="card" hidden></div>
+      </div>
+      <div class="card alert-toggle-card" id="radarAlertCard">
+        <label class="market-choice switch-row" for="marketAlerts">
+          <span class="switch-copy"><b>盘中通知我</b><small id="radarAlertStatus" role="status"></small></span>
+          <input id="marketAlerts" type="checkbox" aria-describedby="radarAlertStatus">
+        </label>
+      </div>
+      <section class="card pick-pool" id="discoveryCard" aria-labelledby="discoveryTitle" hidden>
+        <div class="radar-heading">
+          <h2 id="discoveryTitle">收盘选股</h2>
+          <button id="discoveryRefresh" class="secondary" type="button">更新选股</button>
+        </div>
+        <p id="discoveryStatus" class="hint" role="status"></p>
+        <div id="discoveryFilters" hidden>
+          <div class="pick-tabs" role="group" aria-label="浏览方式">
+            <button id="byProfile" type="button" aria-pressed="true">按策略</button>
+            <button id="bySector" type="button" aria-pressed="false">按行业</button>
+          </div>
+          <label class="discovery-label"><span id="discoveryFilterLabel">选股策略</span>
+            <select id="discoveryFilter"></select>
+          </label>
+          <p id="discoveryBasis" class="hint"></p>
+          <div class="pick-tabs" role="group" aria-label="按收盘距20日线筛选">
+            <button type="button" id="bias20All" aria-pressed="true" aria-controls="discoveryTable">显示全部</button>
+            <button type="button" id="bias20Near" aria-pressed="false" aria-controls="discoveryTable">高于或持平20日线 · 不足5%</button>
+          </div>
+          <p id="discoveryCount" aria-live="polite"></p>
+          <p id="bias20Status" class="hint" role="status" hidden></p>
+          <div id="discoveryTable" class="stock-scroll"></div>
+          <button type="button" id="discoveryMore" class="bare" aria-controls="discoveryTable" hidden>展开其余候选</button>
+          <details class="sizing-details"><summary>数据范围</summary><p id="discoveryScope"></p></details>
+        </div>
+        <details class="sizing-details"><summary id="savedPicksTitle">我的自选</summary><div id="savedPicks"></div></details>
+      </section>
+      <section class="card pick-pool" id="poolSection" aria-labelledby="poolTitle">
+        <div class="radar-heading">
+          <h2 id="poolTitle">盘后观察名单</h2>
+          <button id="poolRefresh" class="secondary" type="button">更新名单</button>
+        </div>
+        <div id="poolSummary"></div>
+        <p id="poolLive" class="pool-live" aria-live="polite" hidden></p>
+        <p id="poolStatus" class="hint" role="status"></p>
+        <button id="poolReview" class="secondary" type="button" hidden>用 GPT 复核首选</button>
+        <details class="sizing-details" id="poolDetail" hidden>
+          <summary id="poolDetailTitle">查看候选与筛选依据</summary>
+          <div id="poolCandidates"></div>
+        </details>
+        <details class="sizing-details" id="poolPaper">
+          <summary>规则与 GPT 的纸面复盘</summary>
+          <div id="poolPaperBook"></div>
+        </details>
+      </section>
+      <details class="card screener-rules" id="monthlyLookup">
+        <summary>月度联动查询</summary>
+        <p id="monthlyCoverage" class="hint" role="status"></p>
+        <form id="monthlySearch" novalidate autocomplete="off">
+          <label class="field" for="monthlyCode">证券代码
+            <input type="text" inputmode="numeric" id="monthlyCode" maxlength="6" placeholder="6 位 A 股代码">
+          </label>
+          <button class="secondary" type="submit">查联动</button>
+        </form>
+        <div id="monthlyResult" aria-live="polite"></div>
+        <details class="sizing-details"><summary>联动怎么算</summary>
+          <p>取上月末以前最近 60 个交易日，按同一交易日对齐涨跌幅，扣除沪深 300 对双方的影响。行业采用成分股等权组合，计算个股与本行业的关系时剔除该股。个股配对在同一细分行业内比较。</p>
+          <p>正值表示两者在扣除大盘影响后倾向同向，负值表示倾向反向。强度达到门槛、前后两段方向一致的配对才会列出。系数衡量同期关系，无法说明谁先涨或下一笔交易的胜率。</p>
+          <p>下跌日同跌次数按实际涨跌幅统计。分母是沪深 300 收跌且双方都有有效行情的天数，至少 12 天才列出同跌次数。即使扣除大盘后的相关为负，双方仍可能同时亏损。</p>
+        </details>
+        <details class="sizing-details"><summary>这些关系到下个月还能保持吗？</summary>
+          <p>用 2026 年 11 月 30 日的行业名册回看 12 个完整月份，每次先取 60 个交易日选配，再观察次月。同行正向配对有 66,721 / 70,722 个配对月在次月仍为正；同行反向只有 14 / 27 个保持负号，故仅供回看。</p>
+          <p>跨行业反向配对有 504 / 550 个配对月在次月仍为负，但在沪深 300 下跌的 5,894 个有效配对日里，两个行业仍有 2,342 次同时下跌。使用当前名册回看会漏掉后来退市的股票，也可能把曾换行业的股票归入今天的行业。</p>
+        </details>
+      </details>
+      <details class="card screener-rules" id="selectionRules">
+        <summary>选股规则与公式</summary>
+        <h2>新买与加仓的排除规则</h2>
+        <p>从今天向前看六个和两个自然月，取已收盘交易日的单日涨幅。近六个月最大涨幅 ≤ 8% 且近两个月最大涨幅 ≤ 5% 时，暂停买入和加仓。任一窗口严格超过对应门槛，即通过这一项。历史覆盖待核实时继续观察，卖出仍按持仓退出条件评估。</p>
+        <h2>哪些股票进入比较</h2>
+        <p>沪深指数先下探，再连续两个五分钟区间回升，且上涨家数配合后，才启动反弹筛选。手机回放已完成的分钟行情，记录沪深首次共同确认的时刻。</p>
+        <p>这套策略寻找超跌后的板块修复。截至上一收盘，行业近 20 个交易日累计跌至少 5%，或距这段时间的最高收盘仍低至少 5%，且比同一起止日的国证 A 指多跌至少 2 个百分点。板块内优先找已经带头反弹的个股。</p>
+        <p>行业须在昨天收盘前或今天盘中先于大盘止跌，且持续守住低点。手机分别在沪深共同企稳前一分钟和最新行情时点，核对同一批成分股此前十分钟的走势和成交。</p>
+        <p>两个时段里，目标样本都要有至少六成守稳，且守稳股的成交额过半。去掉成交额最大的那只，守稳股的家数和成交额仍须占有效样本的多数。行业有 10 至 24 只 A 股时全查，超过 24 只时分层抽 24 只。样本覆盖不足则等待。</p>
+        <h2>跌下来以后，收回了多少</h2>
+        <p>取大盘同一轮回落的前高日与低点日，分别比较板块对大盘、个股对板块。跌幅回收率 =（观察价 − 低点日价格）÷（前高日价格 − 低点日价格）。另算从低点日起的反弹涨幅，并与同窗参照比较。</p>
+        <p>例如从 100 元跌到 97 元，再反弹 1%，只收回约 32%；反弹 2.5% 则收回约 81%。板块只反弹 0.3% 时，两者都跑赢板块，各自收回的跌幅仍然不同。缺少共同回撤或可比价格时标记待核。</p>
+        <p>在入围行业成交额前 20 只中，比较当日涨幅、近五日涨幅和成交额。三项都在有效样本的前 1/3，且两段涨幅均跑赢行业，才列作领涨候选。至少需 6 只有效报价，并覆盖返回样本的 2/3。</p>
+        <p>板块交易活跃度看它占同一分钟已核验行业成交额的比例和名次。个股看信号日前 5 个交易日日均成交额相对更早 15 日均额的倍数。两项都供观察，放量时仍需看价格能否领先并守住。</p>
+        <p>同刻量比 = 最近完整五分钟成交量 ÷ 前 3 至 4 个交易日同一时段的平均成交量。候选至少达到 1 倍。日内振幅 =（最高价 − 最低价）÷ 昨收。</p>
+        <p>换手率看截至报价时成交股数占流通股本的比例，并在同行有效样本内比较。量比看该股在这个时点是否比自己平时活跃。极高换手伴随放量时，继续看股价能否守住和板块是否同步。两项都无法单独识别谁在主导买卖。</p>
+        <details class="sizing-details"><summary>历史数据怎样支持这些判断？</summary>
+          <p>2026 年 11 月 27 日，315 个行业中，事前回撤深且成交份额高的有 26 个，其中 19 个进入当天涨幅前 20%。当天共有 63 个领涨行业，另外 44 个来自其他组。完整成交窗口仅覆盖这一次反弹。</p>
+          <p>对 24 个行业、612 只股票回看，在 31 个可比较的市场上涨日中，收复过半且反弹跑赢行业组的次日平均收益为 +0.36%，上涨占 48.7%；已经反弹但两项均未达到的组为 +0.13%、48.4%。这次比较使用收盘数据。</p>
+          <p>2026 年 11 月 30 日，对 5 只股票各核对 3 个盘中时点，8 次同刻量比达到 1 倍；随后半小时上涨 2 次、持平 2 次、下跌 4 次。样本说明放量可以伴随不同价格方向。</p>
+        </details>
+        <h2>哪只值得优先复核</h2>
+        <p>用入场参考价 E、近五个完整交易日最低价 S、近二十个完整交易日最高价 T 测算。已核实的较低计划卖价可下调目标。</p>
+        <p class="payoff-formula">收益风险比 R = (T − E) ÷ (E − S)</p>
+        <p>仅当 S &lt; E &lt; T 且 R ≥ 2 时进入推荐比较，按价格差计算，忽略交易费用。通过门槛后，优先复核已经反弹、收复至少一半跌幅且跑赢同期参照的候选；同档再看领涨名次和成交表现。一半是区分修复程度的预设刻度。</p>
+        <p>反弹时原买单未入选，优先列出最多两只已核验的替代股。空仓可以改选；持有原股时先核对退出条件与可卖数量，再评估换仓。替代股按自己的价格、可用现金和风险预算另算股数。</p>
+        <p>例如参考价 10 元、目标 11 元、失效位 9.50 元，上行空间 10%，下行空间 5%，R 为 2。这个比值衡量两种情景的空间，胜率需要另做验证。跳空可能使实际损失超过测算。</p>
+      </details>
+    </section>
+    <section id="rulesPage" aria-labelledby="rulesTitle" hidden>
+      <div class="subpage-bar">
+        <button class="back" type="button" id="rulesBack">‹ 返回</button>
+        <h1 id="rulesTitle" tabindex="-1">设置</h1>
+      </div>
+      <button class="card guide-link" id="openGuide" type="button" aria-controls="guidePage">
+        <span>选股公式、指标与交易规则</span><span aria-hidden="true">›</span>
+      </button>
+      <fieldset class="card mode-picker">
+        <legend class="sr-only">选择分析方式</legend>
+        <h2 aria-hidden="true">分析方式</h2>
+        <div class="segmented">
+          <label><input type="radio" name="reviewMode" value="phone" id="modePhone"><span>手机直接分析</span></label>
+          <label><input type="radio" name="reviewMode" value="computer" id="modeComputer"><span>连接电脑分析</span></label>
+        </div>
+        <p class="error" id="modeError" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="card mode-picker">
+        <legend class="sr-only">手机分析模型</legend>
+        <h2 aria-hidden="true">手机分析模型</h2>
+        <div class="segmented">
+          <label><input type="radio" name="reviewModel" value="gpt-5.4-mini" id="modelStandard"><span>标准 · GPT-5.4 mini</span></label>
+          <label><input type="radio" name="reviewModel" value="gpt-6.2-astra" id="modelAdvanced"><span>高级 · GPT-6.2 Astra</span></label>
+        </div>
+        <p class="hint">用于手机生成报告。高级模型费用更高，需要你的 API 项目具有访问权限。截图识别使用 GPT-5.4 mini；电脑配对分析使用电脑上配置的模型。</p>
+        <p class="error" id="modelError" role="alert" hidden></p>
+      </fieldset>
+      <div class="card" id="phonePanel">
+        <h2>手机直接分析</h2>
+        <p class="hint">只用手机即可分析。使用自己的 OpenAI API Key，每次提交按 API 用量计费。</p>
+        <div class="setting-group">
+          <h3>OpenAI API Key</h3>
+          <p class="hint" id="keyState" aria-live="polite"></p>
+          <div class="actions">
+            <button class="secondary" id="setKey" type="button">填写 API Key</button>
+            <button class="bare" id="removeKey" type="button" hidden>移除密钥</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <h3>API 额度</h3>
+          <p class="hint">在 OpenAI 官方账单页登录，选择此密钥所属的组织即可查看余额。</p>
+          <div class="actions">
+            <button class="secondary" id="openApiBalance" type="button">查看剩余额度</button>
+            <button class="bare" id="openApiGrants" type="button">赠送额度明细</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <h3>同花顺投资账本</h3>
+          <div id="tzzbPanel">
+            <p class="hint">首次授权后优先同步普通股票账户。有多个普通账户时，可选择要使用的账户。</p>
+            <p class="setting-status" id="tzzbStatus" role="status"></p>
+            <div id="tzzbSelection" hidden>
+              <label class="field" for="tzzbAccount">本次同步的账本</label>
+              <select id="tzzbAccount"></select>
+              <details class="tzzb-range"><summary>指定同步起始日期</summary>
+                <label class="field" for="tzzbFrom">开始日期</label><input type="date" id="tzzbFrom">
+                <p class="hint">留空时，首次读取可查的全部历史，之后从上次同步前 7 天开始复查。</p>
+              </details>
+            </div>
+            <div class="actions">
+              <button class="secondary" id="tzzbConnect" type="button">授权投资账本</button>
+              <button class="secondary" id="tzzbSync" type="button" hidden>同步成交</button>
+              <button class="bare" id="tzzbList" type="button" hidden>读取账本列表</button>
+              <button class="bare" id="tzzbCancel" type="button" hidden>取消</button>
+            </div>
+            <label class="market-choice" id="tzzbAutoRow" hidden><input type="checkbox" id="tzzbAuto">打开择时笺时自动更新成交</label>
+            <div class="actions">
+              <button class="bare" id="tzzbImported" type="button" hidden>切回已导入的记录</button>
+              <button class="bare" id="tzzbDisconnect" type="button" hidden>解除手机授权</button>
+            </div>
+          </div>
+        </div>
+        <div class="setting-group">
+          <h3>手机上的历史记录</h3>
+          <p class="hint">选取一份券商成交 Excel 或 CSV。可再单独选取股票笔记的 stocknotes_*.db 备份来参考计划。仅用备份时，里面需有含日期的实际买卖记录。</p>
+          <p class="setting-status" id="historyState" role="status"></p>
+          <div class="actions">
+            <button class="secondary" id="importHistory" type="button">选择记录文件</button>
+            <button class="bare" id="removeHistory" type="button">清除记录</button>
+          </div>
+        </div>
+        <p class="error" id="deviceError" role="alert" hidden></p>
+        <button class="primary" id="phoneDone" type="button">返回核对委托</button>
+      </div>
+      <div class="card" id="computerPanel" hidden>
+        <h2>连接电脑</h2>
+        <p class="hint" id="pairingState"></p>
+        <p class="hint">在电脑运行“启动交易分析.cmd”，把窗口中的配对码粘贴到这里。在电脑的“成交记录”文件夹放入券商导出的 Excel、CSV，或含有日期和实际买卖记录的 stocknotes_*.db 股票笔记备份。</p>
+        <form id="pairingForm" autocomplete="off" novalidate>
+          <label class="field" for="pairingCode">电脑配对码
+            <input type="password" id="pairingCode" placeholder="粘贴配对码" autocomplete="off" autocapitalize="none" spellcheck="false">
+          </label>
+          <p class="error" id="pairError" role="alert" hidden></p>
+          <button class="secondary" type="submit" id="savePair">保存配对</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>基础纪律</h2>
+        <p class="basic-rule"><b>买入前</b>　核对入场条件是否已经满足，以及什么情况下应该退出。</p>
+        <p class="basic-rule"><b>卖出前</b>　区分按计划退出、主动降风险和其他原因，方便复盘。</p>
+      </div>
+      <details class="card extra-rules" id="extraRules">
+        <summary>附加规则 <small>选填</small></summary>
+        <p class="hint">规则保存在本机，后续委托沿用。留空即可停用。</p>
+      <form id="rulesForm" autocomplete="off" novalidate>
+        <div class="limit-fields">
+          <label class="field" for="amountLimit">单笔委托金额上限 <small>元</small>
+            <input id="amountLimit" type="text" inputmode="decimal" placeholder="未设置" maxlength="24">
+          </label>
+          <p class="hint">买入和卖出都检查，按委托价格乘以数量估算。</p>
+          <div class="divider"></div>
+          <label class="field" for="positionLimit">买入后单股仓位上限 <small>%</small>
+            <input id="positionLimit" type="text" inputmode="decimal" placeholder="未设置" maxlength="12">
+          </label>
+          <p class="hint">以该股买入后的预计市值占账户总资产的比例计算。</p>
+          <div class="divider"></div>
+          <label class="field" for="lossBudget">单笔亏损预算 <small>元</small>
+            <input id="lossBudget" type="text" inputmode="decimal" placeholder="未设置" maxlength="20">
+          </label>
+          <p class="hint">按入场价与失效位的价差估算可承受的亏损，忽略交易费用。跳空可能扩大实际损失。</p>
+        </div>
+        <p class="error" id="rulesError" role="alert" hidden></p>
+        <button class="primary" type="submit">保存规则</button>
+      </form>
+      </details>
+    </section>
+    <section id="guidePage" aria-labelledby="guideTitle" hidden>
+      <div class="subpage-bar">
+        <button class="back" type="button" id="guideBack">‹ 返回设置</button>
+        <h1 id="guideTitle" tabindex="-1">公式与规则手册</h1>
+      </div>
+      <label class="field" for="guideSearch">搜索全部条目
+        <input type="search" id="guideSearch" autocomplete="off" placeholder="例如：量比、补仓、MACD">
+      </label>
+      <div class="pick-tabs guide-tabs" id="guideTabs" role="group" aria-label="手册分类">
+        <button type="button" data-guide="formulas" aria-pressed="true">选股公式</button>
+        <button type="button" data-guide="indicators" aria-pressed="false">交易指标</button>
+        <button type="button" data-guide="trading" aria-pressed="false">交易规则</button>
+        <button type="button" data-guide="software" aria-pressed="false">软件参考</button>
+      </div>
+      <p id="guideStatus" class="hint" role="status"></p>
+      <button id="guideRetry" class="secondary" type="button" hidden>重新读取手册</button>
+      <div id="guideEntries"></div>
+    </section>
+    <section id="journalPage" aria-labelledby="journalTitle" hidden>
+      <h1 id="journalTitle" class="sr-only" tabindex="-1">交易复盘</h1>
+      <div class="card journal-period-card">
+        <div class="pick-tabs journal-tabs" id="journalPeriodTabs" role="group" aria-label="复盘周期">
+          <button type="button" data-period="day" aria-pressed="false">按天</button>
+          <button type="button" data-period="week" aria-pressed="false">按周</button>
+          <button type="button" data-period="month" aria-pressed="false">按月</button>
+          <button type="button" data-period="all" aria-pressed="true">全部</button>
+        </div>
+        <div class="journal-nav" id="journalPeriodNav" hidden>
+          <button type="button" class="secondary journal-step" id="journalPrevPeriod">‹ 上一期</button>
+          <div class="journal-range-box">
+            <strong id="journalRangeLabel"></strong>
+            <button type="button" class="bare" id="journalResetPeriod" hidden>回到本期</button>
+          </div>
+          <button type="button" class="secondary journal-step" id="journalNextPeriod">下一期 ›</button>
+        </div>
+        <div class="journal-kpis" id="journalPeriodStats" hidden></div>
+        <p id="journalCoverage" class="hint" hidden></p>
+        <section id="journalMetricDetail" aria-labelledby="journalDetailTitle" hidden>
+          <h3 id="journalDetailTitle"></h3>
+          <div id="journalDetailRows"></div>
+          <p id="journalDetailStatus" class="hint" role="status"></p>
+          <div class="actions">
+            <button type="button" id="journalDetailPrev" class="secondary" hidden>上一页</button>
+            <button type="button" id="journalDetailNext" class="secondary" hidden>下一页</button>
+            <button type="button" id="journalDetailClose" class="bare">收起明细</button>
+          </div>
+        </section>
+      </div>
+      <section class="card profit-summary-card" id="accountReview" aria-labelledby="accountReviewTitle" hidden>
+        <div class="radar-heading">
+          <h2 id="accountReviewTitle">我的账本盈亏</h2>
+          <button type="button" class="secondary compact-btn" id="updateAccountReview">分析当前账本</button>
+        </div>
+        <p id="accountReviewLabel" class="hint"></p>
+        <div id="accountReviewBody"></div>
+        <p class="setting-status" id="accountReviewStatus" role="status"></p>
+      </section>
+      <section class="card profit-summary-card" aria-labelledby="journalProfitTitle">
+        <h2 id="journalProfitTitle">券商已实现净盈亏</h2>
+        <p id="journalProfit"></p>
+      </section>
+      <section class="card coach-card" id="journalCoachCard" aria-labelledby="journalCoachTitle">
+        <div class="radar-heading">
+          <h2 id="journalCoachTitle">操作复盘与修正建议</h2>
+          <span class="coach-badge" id="journalCoachBadge"></span>
+        </div>
+        <div id="journalCoachBody"></div>
+        <div id="journalTradesWrap"></div>
+        <div class="coach-ai-actions">
+          <button type="button" class="secondary" id="journalAiBtn">请 GPT 深度复盘本期操作</button>
+          <p class="hint" id="journalAiStatus" role="status" hidden></p>
+        </div>
+        <div class="coach-ai-box" id="journalAiResult" hidden></div>
+      </section>
+      <div class="section-bar">
+        <h2 id="journalListHeading">逐笔委托记录</h2>
+      </div>
+      <p id="journalMessage" class="setting-status" role="status"></p>
+      <div id="journalRows"></div>
+      <button id="journalMore" type="button" class="secondary" hidden>更早的建议</button>
+    </section>
+    <section id="resultPage" aria-labelledby="resultTitle" hidden>
+      <div class="subpage-bar">
+        <button class="back" type="button" id="resultBack">‹ 返回核对</button>
+        <h1 id="resultTitle" tabindex="-1">交易前分析</h1>
+      </div>
+      <p class="subhead" id="screenshotOrder" hidden></p>
+      <section class="card analysis-state" id="analysisState" aria-live="polite">
+        <h2 id="analysisHeading"></h2>
+        <p class="hint" id="analysisStatus"></p>
+        <div class="actions">
+          <button class="secondary" type="button" id="connect" hidden>连接电脑</button>
+          <button class="secondary" type="button" id="retry" hidden>重新请求分析</button>
+        </div>
+      </section>
+      <section class="card gpt-report" id="gptReport" aria-labelledby="reportTitle" hidden>
+        <h2 id="reportTitle">GPT 分析</h2>
+        <p class="report-summary" id="analysisSummary"></p>
+        <div id="analysisSections"></div>
+        <div class="report-meta" id="analysisMeta"></div>
+      </section>
+      <div class="summary-card" id="orderSummary">
+        <p id="summaryOrder"></p>
+        <div class="money" id="summaryAmount"></div>
+        <p class="summary-caption" id="amountCaption">预计委托金额 · 不含费用</p>
+        <button type="button" id="openNoteResult" class="note-link">在股票笔记中核对计划 ›</button>
+      </div>
+      <details class="card extra-rules" id="localDetails">
+        <summary>本机规则核对</summary>
+        <h2 class="result-heading" id="resultHeading"></h2>
+        <div class="rule-results" id="ruleResults"></div>
+        <p class="hint" id="limitNote" hidden></p>
+      </details>
+      <button class="primary" type="button" id="finish">结束本次核对</button>
+    </section>
+  </main>
+  <nav class="app-tabbar" id="appTabBar" aria-label="主功能导航">
+    <button type="button" class="tab-item" id="tabOrder" aria-current="page">
+      <span class="tab-pill" aria-hidden="true">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </span>
+      <span class="tab-label">核对委托</span>
+    </button>
+    <button type="button" class="tab-item" id="tabPicks">
+      <span class="tab-pill" aria-hidden="true">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 12l2-2 2 2 3-3"/></svg>
+      </span>
+      <span class="tab-label">选股中心</span>
+    </button>
+    <button type="button" class="tab-item" id="tabRadar">
+      <span class="tab-pill" aria-hidden="true">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </span>
+      <span class="tab-label">盘中大盘</span>
+    </button>
+    <button type="button" class="tab-item" id="tabJournal">
+      <span class="tab-pill" aria-hidden="true">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h5"/></svg>
+      </span>
+      <span class="tab-label">交易复盘</span>
+    </button>
+  </nav>
+  <script src="report-checks.js"></script>
+  <script src="portfolio-whatif.js"></script>
+  <script src="pick-discovery.js"></script>
+  <script src="pick-pool.js"></script>
+  <script src="tzzb.js"></script>
+  <script src="account-review.js"></script>
+  <script src="guide.js"></script>
+  <script src="review.js"></script>
+  <script src="monthly-lookup.js"></script>
+</body>
+</html>

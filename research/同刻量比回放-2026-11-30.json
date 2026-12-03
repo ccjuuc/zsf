@@ -1,0 +1,1064 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "referenceDates": [
+    "20261124",
+    "20261125",
+    "20261126",
+    "20261127"
+  ],
+  "method": "腾讯累计成交量单位为手（每手100股）。按 App 读数时刻取最后一个已有后续分钟的完整5分钟窗。10:00读取09:51至09:55，以09:50为累计量基数。对照前4个交易日同窗均量。后30分钟涨跌用读数时刻到30分钟后的价格计算。",
+  "coverage": "5只预先列明的股票各3个固定时点。单日观测存在相关性，未模拟真实成交或验证长期收益。",
+  "observations": [
+    {
+      "symbol": "sh600008",
+      "name": "首创环保",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600008",
+      "date": "20261130",
+      "decisionTime": "10:00",
+      "baselineMinute": "09:50",
+      "firstIncludedMinute": "09:51",
+      "lastIncludedMinute": "09:55",
+      "outcomeTime": "10:30",
+      "cumulativeLots": [
+        196169,
+        202806,
+        241928,
+        269530,
+        286618,
+        289318
+      ],
+      "slotLots": 93149,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            110620,
+            111043,
+            112776,
+            113541,
+            115304,
+            120502
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            304226,
+            304617,
+            304986,
+            307519,
+            308098,
+            308930
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            112425,
+            113085,
+            113793,
+            114489,
+            115454,
+            116532
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            92266,
+            93578,
+            94135,
+            94851,
+            95306,
+            95746
+          ]
+        }
+      ],
+      "slotRatio": 16.804041,
+      "priceAtDecision": 2.73,
+      "priceAtPlus30m": 2.73,
+      "next30mPct": 0
+    },
+    {
+      "symbol": "sh600008",
+      "name": "首创环保",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600008",
+      "date": "20261130",
+      "decisionTime": "11:00",
+      "baselineMinute": "10:50",
+      "firstIncludedMinute": "10:51",
+      "lastIncludedMinute": "10:55",
+      "outcomeTime": "11:30",
+      "cumulativeLots": [
+        367444,
+        367963,
+        368352,
+        368671,
+        369048,
+        369496
+      ],
+      "slotLots": 2052,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            362987,
+            363481,
+            364342,
+            364765,
+            365176,
+            366761
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            525539,
+            527095,
+            528597,
+            530638,
+            531133,
+            533960
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            274510,
+            274736,
+            274936,
+            275435,
+            275641,
+            311938
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            241185,
+            241530,
+            242395,
+            242943,
+            243289,
+            244677
+          ]
+        }
+      ],
+      "slotRatio": 0.154533,
+      "priceAtDecision": 2.73,
+      "priceAtPlus30m": 2.74,
+      "next30mPct": 0.3663
+    },
+    {
+      "symbol": "sh600008",
+      "name": "首创环保",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600008",
+      "date": "20261130",
+      "decisionTime": "13:30",
+      "baselineMinute": "13:20",
+      "firstIncludedMinute": "13:21",
+      "lastIncludedMinute": "13:25",
+      "outcomeTime": "14:00",
+      "cumulativeLots": [
+        692928,
+        693190,
+        693618,
+        693668,
+        694457,
+        694837
+      ],
+      "slotLots": 1909,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            624013,
+            626472,
+            627190,
+            628067,
+            629671,
+            630187
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            702324,
+            707760,
+            711818,
+            715445,
+            715542,
+            715866
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            426553,
+            426860,
+            426913,
+            427057,
+            427237,
+            427378
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            473183,
+            478172,
+            479209,
+            480523,
+            481484,
+            485864
+          ]
+        }
+      ],
+      "slotRatio": 0.229848,
+      "priceAtDecision": 2.75,
+      "priceAtPlus30m": 2.73,
+      "next30mPct": -0.727273
+    },
+    {
+      "symbol": "sh601228",
+      "name": "广州港",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601228",
+      "date": "20261130",
+      "decisionTime": "10:00",
+      "baselineMinute": "09:50",
+      "firstIncludedMinute": "09:51",
+      "lastIncludedMinute": "09:55",
+      "outcomeTime": "10:30",
+      "cumulativeLots": [
+        101283,
+        102498,
+        103515,
+        104346,
+        116309,
+        118843
+      ],
+      "slotLots": 17560,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            91463,
+            91581,
+            96214,
+            101322,
+            101832,
+            102669
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            54300,
+            56510,
+            56694,
+            57867,
+            59409,
+            59576
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            41672,
+            43395,
+            47500,
+            49536,
+            50955,
+            51338
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            35015,
+            35063,
+            35083,
+            41092,
+            41302,
+            41391
+          ]
+        }
+      ],
+      "slotRatio": 2.159636,
+      "priceAtDecision": 3.08,
+      "priceAtPlus30m": 3.08,
+      "next30mPct": 0
+    },
+    {
+      "symbol": "sh601228",
+      "name": "广州港",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601228",
+      "date": "20261130",
+      "decisionTime": "11:00",
+      "baselineMinute": "10:50",
+      "firstIncludedMinute": "10:51",
+      "lastIncludedMinute": "10:55",
+      "outcomeTime": "11:30",
+      "cumulativeLots": [
+        207220,
+        208812,
+        209942,
+        211915,
+        212660,
+        212971
+      ],
+      "slotLots": 5751,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            180914,
+            181100,
+            184927,
+            187718,
+            188005,
+            188039
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            113030,
+            113382,
+            113418,
+            113480,
+            113499,
+            113517
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            114606,
+            114801,
+            114850,
+            120993,
+            121009,
+            121121
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            102988,
+            103070,
+            104260,
+            104337,
+            107407,
+            107754
+          ]
+        }
+      ],
+      "slotRatio": 1.217594,
+      "priceAtDecision": 3.08,
+      "priceAtPlus30m": 3.09,
+      "next30mPct": 0.324675
+    },
+    {
+      "symbol": "sh601228",
+      "name": "广州港",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601228",
+      "date": "20261130",
+      "decisionTime": "13:30",
+      "baselineMinute": "13:20",
+      "firstIncludedMinute": "13:21",
+      "lastIncludedMinute": "13:25",
+      "outcomeTime": "14:00",
+      "cumulativeLots": [
+        297310,
+        299305,
+        301140,
+        301280,
+        301521,
+        301586
+      ],
+      "slotLots": 4276,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            264066,
+            264111,
+            264144,
+            264283,
+            264504,
+            264968
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            157712,
+            161818,
+            163118,
+            164553,
+            164692,
+            164778
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            152971,
+            154723,
+            154762,
+            155076,
+            155171,
+            155343
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            201693,
+            202489,
+            203149,
+            203589,
+            203694,
+            204354
+          ]
+        }
+      ],
+      "slotRatio": 1.315591,
+      "priceAtDecision": 3.11,
+      "priceAtPlus30m": 3.1,
+      "next30mPct": -0.321543
+    },
+    {
+      "symbol": "sh601880",
+      "name": "辽港股份",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601880",
+      "date": "20261130",
+      "decisionTime": "10:00",
+      "baselineMinute": "09:50",
+      "firstIncludedMinute": "09:51",
+      "lastIncludedMinute": "09:55",
+      "outcomeTime": "10:30",
+      "cumulativeLots": [
+        234407,
+        239190,
+        240777,
+        242419,
+        244643,
+        246109
+      ],
+      "slotLots": 11702,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            277854,
+            279069,
+            281822,
+            282422,
+            283577,
+            285336
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            232333,
+            233088,
+            233896,
+            234765,
+            236158,
+            242279
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            343392,
+            343763,
+            347159,
+            350266,
+            351584,
+            351997
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            82593,
+            83122,
+            83970,
+            123179,
+            126726,
+            128127
+          ]
+        }
+      ],
+      "slotRatio": 0.654044,
+      "priceAtDecision": 1.45,
+      "priceAtPlus30m": 1.45,
+      "next30mPct": 0
+    },
+    {
+      "symbol": "sh601880",
+      "name": "辽港股份",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601880",
+      "date": "20261130",
+      "decisionTime": "11:00",
+      "baselineMinute": "10:50",
+      "firstIncludedMinute": "10:51",
+      "lastIncludedMinute": "10:55",
+      "outcomeTime": "11:30",
+      "cumulativeLots": [
+        392406,
+        398802,
+        399805,
+        399989,
+        403973,
+        404475
+      ],
+      "slotLots": 12069,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            506215,
+            507019,
+            507706,
+            507877,
+            508054,
+            508395
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            541720,
+            541965,
+            542386,
+            543581,
+            543654,
+            545227
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            475544,
+            487743,
+            489579,
+            508521,
+            508895,
+            511977
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            221044,
+            221565,
+            226605,
+            227390,
+            228140,
+            228711
+          ]
+        }
+      ],
+      "slotRatio": 0.969651,
+      "priceAtDecision": 1.45,
+      "priceAtPlus30m": 1.45,
+      "next30mPct": 0
+    },
+    {
+      "symbol": "sh601880",
+      "name": "辽港股份",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh601880",
+      "date": "20261130",
+      "decisionTime": "13:30",
+      "baselineMinute": "13:20",
+      "firstIncludedMinute": "13:21",
+      "lastIncludedMinute": "13:25",
+      "outcomeTime": "14:00",
+      "cumulativeLots": [
+        479162,
+        479893,
+        480633,
+        480912,
+        482056,
+        482621
+      ],
+      "slotLots": 3459,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            684642,
+            684858,
+            685308,
+            685323,
+            685425,
+            685972
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            594713,
+            602320,
+            610132,
+            612052,
+            613316,
+            613629
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            699628,
+            700486,
+            702295,
+            705493,
+            706431,
+            708503
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            491951,
+            495212,
+            496800,
+            498112,
+            500152,
+            501816
+          ]
+        }
+      ],
+      "slotRatio": 0.354897,
+      "priceAtDecision": 1.46,
+      "priceAtPlus30m": 1.46,
+      "next30mPct": 0
+    },
+    {
+      "symbol": "sh600000",
+      "name": "浦发银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600000",
+      "date": "20261130",
+      "decisionTime": "10:00",
+      "baselineMinute": "09:50",
+      "firstIncludedMinute": "09:51",
+      "lastIncludedMinute": "09:55",
+      "outcomeTime": "10:30",
+      "cumulativeLots": [
+        172820,
+        184311,
+        198734,
+        204187,
+        218389,
+        228979
+      ],
+      "slotLots": 56159,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            178135,
+            180510,
+            183388,
+            184776,
+            186208,
+            189617
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            99330,
+            101544,
+            102974,
+            104004,
+            105914,
+            110176
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            109745,
+            111420,
+            113998,
+            116463,
+            119096,
+            120880
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            64799,
+            65843,
+            66818,
+            67634,
+            69209,
+            70948
+          ]
+        }
+      ],
+      "slotRatio": 5.670908,
+      "priceAtDecision": 10.3,
+      "priceAtPlus30m": 10.25,
+      "next30mPct": -0.485437
+    },
+    {
+      "symbol": "sh600000",
+      "name": "浦发银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600000",
+      "date": "20261130",
+      "decisionTime": "11:00",
+      "baselineMinute": "10:50",
+      "firstIncludedMinute": "10:51",
+      "lastIncludedMinute": "10:55",
+      "outcomeTime": "11:30",
+      "cumulativeLots": [
+        680556,
+        681819,
+        683811,
+        686124,
+        687250,
+        692251
+      ],
+      "slotLots": 11695,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            309024,
+            309474,
+            310822,
+            311070,
+            312234,
+            313192
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            257800,
+            259427,
+            260639,
+            262704,
+            263392,
+            264847
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            241225,
+            242398,
+            246664,
+            248487,
+            249665,
+            251496
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            196668,
+            199927,
+            201883,
+            204426,
+            205491,
+            207262
+          ]
+        }
+      ],
+      "slotRatio": 1.458229,
+      "priceAtDecision": 10.27,
+      "priceAtPlus30m": 10.23,
+      "next30mPct": -0.389484
+    },
+    {
+      "symbol": "sh600000",
+      "name": "浦发银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh600000",
+      "date": "20261130",
+      "decisionTime": "13:30",
+      "baselineMinute": "13:20",
+      "firstIncludedMinute": "13:21",
+      "lastIncludedMinute": "13:25",
+      "outcomeTime": "14:00",
+      "cumulativeLots": [
+        857250,
+        860095,
+        862287,
+        864062,
+        866163,
+        868614
+      ],
+      "slotLots": 11364,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            421241,
+            421922,
+            422959,
+            424302,
+            424832,
+            425195
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            329843,
+            331757,
+            332414,
+            335915,
+            338338,
+            339633
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            319983,
+            320982,
+            321864,
+            322739,
+            323381,
+            323934
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            406553,
+            409704,
+            411957,
+            414628,
+            417238,
+            420334
+          ]
+        }
+      ],
+      "slotRatio": 1.444148,
+      "priceAtDecision": 10.25,
+      "priceAtPlus30m": 10.18,
+      "next30mPct": -0.682927
+    },
+    {
+      "symbol": "sz000001",
+      "name": "平安银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sz000001",
+      "date": "20261130",
+      "decisionTime": "10:00",
+      "baselineMinute": "09:50",
+      "firstIncludedMinute": "09:51",
+      "lastIncludedMinute": "09:55",
+      "outcomeTime": "10:30",
+      "cumulativeLots": [
+        382614,
+        392843,
+        411172,
+        421297,
+        430837,
+        461304
+      ],
+      "slotLots": 78690,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            426777,
+            439302,
+            452864,
+            460705,
+            469689,
+            479378
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            305351,
+            312884,
+            316958,
+            323141,
+            341591,
+            345886
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            370825,
+            384530,
+            406182,
+            414755,
+            432198,
+            442886
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            166676,
+            171384,
+            178352,
+            180986,
+            184794,
+            187542
+          ]
+        }
+      ],
+      "slotRatio": 1.691685,
+      "priceAtDecision": 12.19,
+      "priceAtPlus30m": 12.25,
+      "next30mPct": 0.492207
+    },
+    {
+      "symbol": "sz000001",
+      "name": "平安银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sz000001",
+      "date": "20261130",
+      "decisionTime": "11:00",
+      "baselineMinute": "10:50",
+      "firstIncludedMinute": "10:51",
+      "lastIncludedMinute": "10:55",
+      "outcomeTime": "11:30",
+      "cumulativeLots": [
+        789369,
+        793518,
+        796368,
+        801122,
+        804979,
+        810714
+      ],
+      "slotLots": 21345,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            914555,
+            916830,
+            922539,
+            928751,
+            938285,
+            949170
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            684632,
+            687510,
+            693695,
+            695364,
+            696361,
+            698036
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            776970,
+            779743,
+            788064,
+            791697,
+            795204,
+            797193
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            540442,
+            552663,
+            559980,
+            568084,
+            577305,
+            586525
+          ]
+        }
+      ],
+      "slotRatio": 0.746818,
+      "priceAtDecision": 12.26,
+      "priceAtPlus30m": 12.24,
+      "next30mPct": -0.163132
+    },
+    {
+      "symbol": "sz000001",
+      "name": "平安银行",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sz000001",
+      "date": "20261130",
+      "decisionTime": "13:30",
+      "baselineMinute": "13:20",
+      "firstIncludedMinute": "13:21",
+      "lastIncludedMinute": "13:25",
+      "outcomeTime": "14:00",
+      "cumulativeLots": [
+        1094474,
+        1098351,
+        1101158,
+        1102873,
+        1104596,
+        1106833
+      ],
+      "slotLots": 12359,
+      "references": [
+        {
+          "date": "20261124",
+          "cumulativeLots": [
+            1147150,
+            1149920,
+            1154180,
+            1159786,
+            1164160,
+            1164880
+          ]
+        },
+        {
+          "date": "20261125",
+          "cumulativeLots": [
+            1011335,
+            1013263,
+            1016054,
+            1021325,
+            1022817,
+            1030860
+          ]
+        },
+        {
+          "date": "20261126",
+          "cumulativeLots": [
+            957076,
+            964970,
+            966618,
+            969092,
+            972900,
+            975725
+          ]
+        },
+        {
+          "date": "20261127",
+          "cumulativeLots": [
+            998533,
+            1003989,
+            1009431,
+            1018266,
+            1030873,
+            1034476
+          ]
+        }
+      ],
+      "slotRatio": 0.538243,
+      "priceAtDecision": 12.22,
+      "priceAtPlus30m": 12.17,
+      "next30mPct": -0.409165
+    }
+  ]
+}

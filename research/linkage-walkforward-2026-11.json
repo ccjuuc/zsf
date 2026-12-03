@@ -1,0 +1,2143 @@
+{
+  "membershipDate": "2026-11-30",
+  "rosterStocks": 5584,
+  "rosterSectors": 337,
+  "sourceStart": "2025-07-25",
+  "sourceEnd": "2026-10-30",
+  "stockReturnObservations": 1671972,
+  "benchmarkSessions": 306,
+  "normalizedDataSha256": "8584b72cfc0d36f3f66eefb9136c218f53c2ce40440c3c33f07d5f80cc003182",
+  "overall": {
+    "peer_other_positive": {
+      "formed": 1011493,
+      "tested": 1008163,
+      "sameSign": 855662,
+      "sameSignRate": 0.8487,
+      "sameSignAtLeast045": 339111,
+      "medianIn": 0.2878,
+      "medianOut": 0.3212,
+      "marketDownPairDays": 10246900,
+      "bothRawReturnsDown": 4962045,
+      "bothDownOnMarketDown": 0.4842
+    },
+    "peer_other_negative": {
+      "formed": 88546,
+      "tested": 88190,
+      "sameSign": 25239,
+      "sameSignRate": 0.2862,
+      "sameSignAtLeast045": 1100,
+      "medianIn": -0.0611,
+      "medianOut": 0.1624,
+      "marketDownPairDays": 893280,
+      "bothRawReturnsDown": 408770,
+      "bothDownOnMarketDown": 0.4576
+    },
+    "peer_selected_positive": {
+      "formed": 70919,
+      "tested": 70722,
+      "sameSign": 66721,
+      "sameSignRate": 0.9434,
+      "sameSignAtLeast045": 42247,
+      "medianIn": 0.6216,
+      "medianOut": 0.5261,
+      "marketDownPairDays": 721288,
+      "bothRawReturnsDown": 364048,
+      "bothDownOnMarketDown": 0.5047
+    },
+    "own_other_positive": {
+      "formed": 24560,
+      "tested": 24502,
+      "sameSign": 22387,
+      "sameSignRate": 0.9137,
+      "sameSignAtLeast045": 11329,
+      "medianIn": 0.3223,
+      "medianOut": 0.4232,
+      "marketDownPairDays": 247182,
+      "bothRawReturnsDown": 125220,
+      "bothDownOnMarketDown": 0.5066
+    },
+    "own_selected_positive": {
+      "formed": 38516,
+      "tested": 38462,
+      "sameSign": 37679,
+      "sameSignRate": 0.9796,
+      "sameSignAtLeast045": 29031,
+      "medianIn": 0.6348,
+      "medianOut": 0.6402,
+      "marketDownPairDays": 392807,
+      "bothRawReturnsDown": 212865,
+      "bothDownOnMarketDown": 0.5419
+    },
+    "own_other_negative": {
+      "formed": 749,
+      "tested": 747,
+      "sameSign": 137,
+      "sameSignRate": 0.1834,
+      "sameSignAtLeast045": 5,
+      "medianIn": -0.0457,
+      "medianOut": 0.2378,
+      "marketDownPairDays": 7608,
+      "bothRawReturnsDown": 3624,
+      "bothDownOnMarketDown": 0.4763
+    },
+    "sector_other_positive": {
+      "formed": 522877,
+      "tested": 522572,
+      "sameSign": 447849,
+      "sameSignRate": 0.857,
+      "sameSignAtLeast045": 198448,
+      "medianIn": 0.3544,
+      "medianOut": 0.3569,
+      "marketDownPairDays": 5319097,
+      "bothRawReturnsDown": 2633178,
+      "bothDownOnMarketDown": 0.495
+    },
+    "sector_other_negative": {
+      "formed": 61398,
+      "tested": 61391,
+      "sameSign": 28401,
+      "sameSignRate": 0.4626,
+      "sameSignAtLeast045": 3637,
+      "medianIn": -0.0971,
+      "medianOut": 0.0309,
+      "marketDownPairDays": 617963,
+      "bothRawReturnsDown": 286513,
+      "bothDownOnMarketDown": 0.4636
+    },
+    "sector_selected_positive": {
+      "formed": 6123,
+      "tested": 6121,
+      "sameSign": 6024,
+      "sameSignRate": 0.9842,
+      "sameSignAtLeast045": 5034,
+      "medianIn": 0.7565,
+      "medianOut": 0.6938,
+      "marketDownPairDays": 62299,
+      "bothRawReturnsDown": 34168,
+      "bothDownOnMarketDown": 0.5485
+    },
+    "sector_selected_negative": {
+      "formed": 550,
+      "tested": 550,
+      "sameSign": 504,
+      "sameSignRate": 0.9164,
+      "sameSignAtLeast045": 177,
+      "medianIn": -0.5028,
+      "medianOut": -0.35,
+      "marketDownPairDays": 5894,
+      "bothRawReturnsDown": 2342,
+      "bothDownOnMarketDown": 0.3974
+    },
+    "peer_selected_negative": {
+      "formed": 27,
+      "tested": 27,
+      "sameSign": 14,
+      "sameSignRate": 0.5185,
+      "sameSignAtLeast045": 2,
+      "medianIn": -0.4823,
+      "medianOut": -0.0329,
+      "marketDownPairDays": 292,
+      "bothRawReturnsDown": 123,
+      "bothDownOnMarketDown": 0.4212
+    }
+  },
+  "uniqueTestedSelectedPairs": {
+    "peer_selected_positive": 27991,
+    "own_selected_positive": 5047,
+    "sector_selected_positive": 2543,
+    "sector_selected_negative": 340,
+    "peer_selected_negative": 27
+  },
+  "weakPeerNextClose": {
+    "noPeerUpAtLeast1": {
+      "stockDates": 408149,
+      "nextDayBeatCSI300": 192791,
+      "rate": 0.4724,
+      "medianExcessPp": -0.13,
+      "meanExcessPp": -0.0026
+    },
+    "peerUpAtLeast1": {
+      "stockDates": 101113,
+      "nextDayBeatCSI300": 45907,
+      "rate": 0.454,
+      "medianExcessPp": -0.24,
+      "meanExcessPp": -0.0631
+    }
+  },
+  "matchedLag": {
+    "days": 229,
+    "industryDays": 13051,
+    "meanNextDaySpreadPp": -0.0139,
+    "medianDailySpreadPp": 0.0006
+  },
+  "sensitivityAnyPeerUp": {
+    "weakPeerNextClose": {
+      "peerUp": {
+        "stockDates": 185240,
+        "nextDayBeatCSI300": 85662,
+        "rate": 0.4624,
+        "medianExcessPp": -0.18,
+        "meanExcessPp": -0.0191
+      },
+      "noPeerUp": {
+        "stockDates": 324022,
+        "nextDayBeatCSI300": 153036,
+        "rate": 0.4723,
+        "medianExcessPp": -0.13,
+        "meanExcessPp": -0.0121
+      }
+    },
+    "matchedLag": {
+      "days": 229,
+      "industryDays": 16150,
+      "meanNextDaySpreadPp": 0.0102,
+      "medianDailySpreadPp": 0.0029
+    }
+  },
+  "folds": [
+    {
+      "month": "2025-11",
+      "trainStart": "2025-08-01",
+      "trainEnd": "2025-10-31",
+      "testStart": "2025-11-03",
+      "testEnd": "2025-11-28",
+      "sessions": 20,
+      "formedStocks": 5391,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 81146,
+          "tested": 80857,
+          "sameSign": 70794,
+          "sameSignRate": 0.8755,
+          "sameSignAtLeast045": 28638,
+          "medianIn": 0.2431,
+          "medianOut": 0.3431,
+          "marketDownPairDays": 887533,
+          "bothRawReturnsDown": 377876,
+          "bothDownOnMarketDown": 0.4258
+        },
+        "peer_other_negative": {
+          "formed": 8967,
+          "tested": 8929,
+          "sameSign": 2099,
+          "sameSignRate": 0.2351,
+          "sameSignAtLeast045": 78,
+          "medianIn": -0.056,
+          "medianOut": 0.2015,
+          "marketDownPairDays": 97956,
+          "bothRawReturnsDown": 40944,
+          "bothDownOnMarketDown": 0.418
+        },
+        "peer_selected_positive": {
+          "formed": 5146,
+          "tested": 5138,
+          "sameSign": 4875,
+          "sameSignRate": 0.9488,
+          "sameSignAtLeast045": 3098,
+          "medianIn": 0.5869,
+          "medianOut": 0.5258,
+          "marketDownPairDays": 56466,
+          "bothRawReturnsDown": 24433,
+          "bothDownOnMarketDown": 0.4327
+        },
+        "own_other_positive": {
+          "formed": 2367,
+          "tested": 2361,
+          "sameSign": 2235,
+          "sameSignRate": 0.9466,
+          "sameSignAtLeast045": 1234,
+          "medianIn": 0.3082,
+          "medianOut": 0.465,
+          "marketDownPairDays": 25935,
+          "bothRawReturnsDown": 11470,
+          "bothDownOnMarketDown": 0.4423
+        },
+        "own_selected_positive": {
+          "formed": 2810,
+          "tested": 2808,
+          "sameSign": 2768,
+          "sameSignRate": 0.9858,
+          "sameSignAtLeast045": 2230,
+          "medianIn": 0.6,
+          "medianOut": 0.6537,
+          "marketDownPairDays": 30873,
+          "bothRawReturnsDown": 14781,
+          "bothDownOnMarketDown": 0.4788
+        },
+        "own_other_negative": {
+          "formed": 71,
+          "tested": 70,
+          "sameSign": 11,
+          "sameSignRate": 0.1571,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0468,
+          "medianOut": 0.1956,
+          "marketDownPairDays": 768,
+          "bothRawReturnsDown": 300,
+          "bothDownOnMarketDown": 0.3906
+        },
+        "sector_other_positive": {
+          "formed": 44532,
+          "tested": 44532,
+          "sameSign": 41482,
+          "sameSignRate": 0.9315,
+          "sameSignAtLeast045": 20454,
+          "medianIn": 0.3381,
+          "medianOut": 0.424,
+          "marketDownPairDays": 489852,
+          "bothRawReturnsDown": 200968,
+          "bothDownOnMarketDown": 0.4103
+        },
+        "sector_other_negative": {
+          "formed": 4091,
+          "tested": 4091,
+          "sameSign": 1385,
+          "sameSignRate": 0.3385,
+          "sameSignAtLeast045": 59,
+          "medianIn": -0.0844,
+          "medianOut": 0.1026,
+          "marketDownPairDays": 45001,
+          "bothRawReturnsDown": 18720,
+          "bothDownOnMarketDown": 0.416
+        },
+        "sector_selected_positive": {
+          "formed": 511,
+          "tested": 511,
+          "sameSign": 501,
+          "sameSignRate": 0.9804,
+          "sameSignAtLeast045": 434,
+          "medianIn": 0.7157,
+          "medianOut": 0.6989,
+          "marketDownPairDays": 5621,
+          "bothRawReturnsDown": 2544,
+          "bothDownOnMarketDown": 0.4526
+        },
+        "sector_selected_negative": {
+          "formed": 7,
+          "tested": 7,
+          "sameSign": 7,
+          "sameSignRate": 1,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.4696,
+          "medianOut": -0.3525,
+          "marketDownPairDays": 77,
+          "bothRawReturnsDown": 29,
+          "bothDownOnMarketDown": 0.3766
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 31676,
+          "nextDayBeatCSI300": 15122,
+          "rate": 0.4774,
+          "medianExcessPp": -0.08,
+          "meanExcessPp": 0.0423
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 7393,
+          "nextDayBeatCSI300": 3443,
+          "rate": 0.4657,
+          "medianExcessPp": -0.13,
+          "meanExcessPp": 0.043
+        }
+      },
+      "matchedLag": {
+        "days": 19,
+        "industryDays": 1005,
+        "meanNextDaySpreadPp": 0.0176,
+        "medianDailySpreadPp": 0.032
+      }
+    },
+    {
+      "month": "2025-12",
+      "trainStart": "2025-08-29",
+      "trainEnd": "2025-11-28",
+      "testStart": "2025-12-01",
+      "testEnd": "2025-12-31",
+      "sessions": 23,
+      "formedStocks": 5396,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 81564,
+          "tested": 81203,
+          "sameSign": 65044,
+          "sameSignRate": 0.801,
+          "sameSignAtLeast045": 16690,
+          "medianIn": 0.259,
+          "medianOut": 0.227,
+          "marketDownPairDays": 810258,
+          "bothRawReturnsDown": 379264,
+          "bothDownOnMarketDown": 0.4681
+        },
+        "peer_other_negative": {
+          "formed": 8440,
+          "tested": 8414,
+          "sameSign": 2888,
+          "sameSignRate": 0.3432,
+          "sameSignAtLeast045": 74,
+          "medianIn": -0.0598,
+          "medianOut": 0.095,
+          "marketDownPairDays": 83943,
+          "bothRawReturnsDown": 36896,
+          "bothDownOnMarketDown": 0.4395
+        },
+        "peer_selected_positive": {
+          "formed": 5411,
+          "tested": 5384,
+          "sameSign": 5047,
+          "sameSignRate": 0.9374,
+          "sameSignAtLeast045": 2770,
+          "medianIn": 0.6002,
+          "medianOut": 0.462,
+          "marketDownPairDays": 53767,
+          "bothRawReturnsDown": 26025,
+          "bothDownOnMarketDown": 0.484
+        },
+        "own_other_positive": {
+          "formed": 2235,
+          "tested": 2231,
+          "sameSign": 1987,
+          "sameSignRate": 0.8906,
+          "sameSignAtLeast045": 708,
+          "medianIn": 0.3121,
+          "medianOut": 0.3377,
+          "marketDownPairDays": 22269,
+          "bothRawReturnsDown": 10868,
+          "bothDownOnMarketDown": 0.488
+        },
+        "own_selected_positive": {
+          "formed": 2954,
+          "tested": 2944,
+          "sameSign": 2888,
+          "sameSignRate": 0.981,
+          "sameSignAtLeast045": 2029,
+          "medianIn": 0.6115,
+          "medianOut": 0.5684,
+          "marketDownPairDays": 29416,
+          "bothRawReturnsDown": 15617,
+          "bothDownOnMarketDown": 0.5309
+        },
+        "own_other_negative": {
+          "formed": 74,
+          "tested": 74,
+          "sameSign": 14,
+          "sameSignRate": 0.1892,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0394,
+          "medianOut": 0.2304,
+          "marketDownPairDays": 739,
+          "bothRawReturnsDown": 313,
+          "bothDownOnMarketDown": 0.4235
+        },
+        "sector_other_positive": {
+          "formed": 44765,
+          "tested": 44765,
+          "sameSign": 40098,
+          "sameSignRate": 0.8957,
+          "sameSignAtLeast045": 13117,
+          "medianIn": 0.3469,
+          "medianOut": 0.3243,
+          "marketDownPairDays": 447650,
+          "bothRawReturnsDown": 204699,
+          "bothDownOnMarketDown": 0.4573
+        },
+        "sector_other_negative": {
+          "formed": 3868,
+          "tested": 3868,
+          "sameSign": 1550,
+          "sameSignRate": 0.4007,
+          "sameSignAtLeast045": 58,
+          "medianIn": -0.0817,
+          "medianOut": 0.0621,
+          "marketDownPairDays": 38680,
+          "bothRawReturnsDown": 17783,
+          "bothDownOnMarketDown": 0.4597
+        },
+        "sector_selected_positive": {
+          "formed": 497,
+          "tested": 497,
+          "sameSign": 492,
+          "sameSignRate": 0.9899,
+          "sameSignAtLeast045": 394,
+          "medianIn": 0.7346,
+          "medianOut": 0.613,
+          "marketDownPairDays": 4970,
+          "bothRawReturnsDown": 2575,
+          "bothDownOnMarketDown": 0.5181
+        },
+        "sector_selected_negative": {
+          "formed": 11,
+          "tested": 11,
+          "sameSign": 6,
+          "sameSignRate": 0.5455,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.4889,
+          "medianOut": -0.0004,
+          "marketDownPairDays": 110,
+          "bothRawReturnsDown": 57,
+          "bothDownOnMarketDown": 0.5182
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 37944,
+          "nextDayBeatCSI300": 16462,
+          "rate": 0.4338,
+          "medianExcessPp": -0.24,
+          "meanExcessPp": -0.0952
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 8461,
+          "nextDayBeatCSI300": 3752,
+          "rate": 0.4434,
+          "medianExcessPp": -0.21,
+          "meanExcessPp": 0.0196
+        }
+      },
+      "matchedLag": {
+        "days": 22,
+        "industryDays": 1178,
+        "meanNextDaySpreadPp": -0.022,
+        "medianDailySpreadPp": 0.0852
+      }
+    },
+    {
+      "month": "2026-01",
+      "trainStart": "2025-10-09",
+      "trainEnd": "2025-12-31",
+      "testStart": "2026-01-05",
+      "testEnd": "2026-01-30",
+      "sessions": 20,
+      "formedStocks": 5409,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 80794,
+          "tested": 80521,
+          "sameSign": 70008,
+          "sameSignRate": 0.8694,
+          "sameSignAtLeast045": 29346,
+          "medianIn": 0.2446,
+          "medianOut": 0.3439,
+          "marketDownPairDays": 723184,
+          "bothRawReturnsDown": 230409,
+          "bothDownOnMarketDown": 0.3186
+        },
+        "peer_other_negative": {
+          "formed": 9986,
+          "tested": 9913,
+          "sameSign": 2209,
+          "sameSignRate": 0.2228,
+          "sameSignAtLeast045": 64,
+          "medianIn": -0.0608,
+          "medianOut": 0.2117,
+          "marketDownPairDays": 89024,
+          "bothRawReturnsDown": 25185,
+          "bothDownOnMarketDown": 0.2829
+        },
+        "peer_selected_positive": {
+          "formed": 5147,
+          "tested": 5134,
+          "sameSign": 4881,
+          "sameSignRate": 0.9507,
+          "sameSignAtLeast045": 3096,
+          "medianIn": 0.596,
+          "medianOut": 0.5345,
+          "marketDownPairDays": 46146,
+          "bothRawReturnsDown": 16337,
+          "bothDownOnMarketDown": 0.354
+        },
+        "own_other_positive": {
+          "formed": 2432,
+          "tested": 2425,
+          "sameSign": 2251,
+          "sameSignRate": 0.9282,
+          "sameSignAtLeast045": 1217,
+          "medianIn": 0.3048,
+          "medianOut": 0.4507,
+          "marketDownPairDays": 21802,
+          "bothRawReturnsDown": 6342,
+          "bothDownOnMarketDown": 0.2909
+        },
+        "own_selected_positive": {
+          "formed": 2763,
+          "tested": 2758,
+          "sameSign": 2711,
+          "sameSignRate": 0.983,
+          "sameSignAtLeast045": 2116,
+          "medianIn": 0.608,
+          "medianOut": 0.6568,
+          "marketDownPairDays": 24800,
+          "bothRawReturnsDown": 8900,
+          "bothDownOnMarketDown": 0.3589
+        },
+        "own_other_negative": {
+          "formed": 74,
+          "tested": 74,
+          "sameSign": 7,
+          "sameSignRate": 0.0946,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.045,
+          "medianOut": 0.2805,
+          "marketDownPairDays": 665,
+          "bothRawReturnsDown": 160,
+          "bothDownOnMarketDown": 0.2406
+        },
+        "peer_selected_negative": {
+          "formed": 1,
+          "tested": 1,
+          "sameSign": 0,
+          "sameSignRate": 0,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.4972,
+          "medianOut": 0.5177,
+          "marketDownPairDays": 9,
+          "bothRawReturnsDown": 3,
+          "bothDownOnMarketDown": 0.3333
+        },
+        "sector_other_positive": {
+          "formed": 44548,
+          "tested": 44548,
+          "sameSign": 36242,
+          "sameSignRate": 0.8135,
+          "sameSignAtLeast045": 11846,
+          "medianIn": 0.3426,
+          "medianOut": 0.2721,
+          "marketDownPairDays": 400932,
+          "bothRawReturnsDown": 111844,
+          "bothDownOnMarketDown": 0.279
+        },
+        "sector_other_negative": {
+          "formed": 4076,
+          "tested": 4076,
+          "sameSign": 2360,
+          "sameSignRate": 0.579,
+          "sameSignAtLeast045": 354,
+          "medianIn": -0.0829,
+          "medianOut": -0.0597,
+          "marketDownPairDays": 36684,
+          "bothRawReturnsDown": 7961,
+          "bothDownOnMarketDown": 0.217
+        },
+        "sector_selected_positive": {
+          "formed": 515,
+          "tested": 515,
+          "sameSign": 507,
+          "sameSignRate": 0.9845,
+          "sameSignAtLeast045": 387,
+          "medianIn": 0.7214,
+          "medianOut": 0.6356,
+          "marketDownPairDays": 4635,
+          "bothRawReturnsDown": 1546,
+          "bothDownOnMarketDown": 0.3335
+        },
+        "sector_selected_negative": {
+          "formed": 2,
+          "tested": 2,
+          "sameSign": 2,
+          "sameSignRate": 1,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.477,
+          "medianOut": -0.4451,
+          "marketDownPairDays": 18,
+          "bothRawReturnsDown": 1,
+          "bothDownOnMarketDown": 0.0556
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 25815,
+          "nextDayBeatCSI300": 13680,
+          "rate": 0.5299,
+          "medianExcessPp": 0.15,
+          "meanExcessPp": 0.3487
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 7917,
+          "nextDayBeatCSI300": 4133,
+          "rate": 0.522,
+          "medianExcessPp": 0.11,
+          "meanExcessPp": 0.3806
+        }
+      },
+      "matchedLag": {
+        "days": 19,
+        "industryDays": 997,
+        "meanNextDaySpreadPp": 0.0032,
+        "medianDailySpreadPp": 0.0013
+      }
+    },
+    {
+      "month": "2026-02",
+      "trainStart": "2025-11-06",
+      "trainEnd": "2026-01-30",
+      "testStart": "2026-02-02",
+      "testEnd": "2026-02-27",
+      "sessions": 14,
+      "formedStocks": 5420,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 83289,
+          "tested": 82822,
+          "sameSign": 65621,
+          "sameSignRate": 0.7923,
+          "sameSignAtLeast045": 25687,
+          "medianIn": 0.2741,
+          "medianOut": 0.2851,
+          "marketDownPairDays": 579383,
+          "bothRawReturnsDown": 239462,
+          "bothDownOnMarketDown": 0.4133
+        },
+        "peer_other_negative": {
+          "formed": 7584,
+          "tested": 7545,
+          "sameSign": 2494,
+          "sameSignRate": 0.3306,
+          "sameSignAtLeast045": 230,
+          "medianIn": -0.0586,
+          "medianOut": 0.1366,
+          "marketDownPairDays": 52743,
+          "bothRawReturnsDown": 20337,
+          "bothDownOnMarketDown": 0.3856
+        },
+        "peer_selected_positive": {
+          "formed": 5591,
+          "tested": 5562,
+          "sameSign": 5100,
+          "sameSignRate": 0.9169,
+          "sameSignAtLeast045": 3263,
+          "medianIn": 0.6087,
+          "medianOut": 0.5234,
+          "marketDownPairDays": 38925,
+          "bothRawReturnsDown": 17732,
+          "bothDownOnMarketDown": 0.4555
+        },
+        "own_other_positive": {
+          "formed": 2247,
+          "tested": 2238,
+          "sameSign": 1970,
+          "sameSignRate": 0.8803,
+          "sameSignAtLeast045": 970,
+          "medianIn": 0.319,
+          "medianOut": 0.393,
+          "marketDownPairDays": 15656,
+          "bothRawReturnsDown": 6617,
+          "bothDownOnMarketDown": 0.4226
+        },
+        "own_selected_positive": {
+          "formed": 2963,
+          "tested": 2957,
+          "sameSign": 2866,
+          "sameSignRate": 0.9692,
+          "sameSignAtLeast045": 2182,
+          "medianIn": 0.6305,
+          "medianOut": 0.6445,
+          "marketDownPairDays": 20696,
+          "bothRawReturnsDown": 10053,
+          "bothDownOnMarketDown": 0.4857
+        },
+        "own_other_negative": {
+          "formed": 72,
+          "tested": 72,
+          "sameSign": 12,
+          "sameSignRate": 0.1667,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.0452,
+          "medianOut": 0.2418,
+          "marketDownPairDays": 504,
+          "bothRawReturnsDown": 224,
+          "bothDownOnMarketDown": 0.4444
+        },
+        "peer_selected_negative": {
+          "formed": 2,
+          "tested": 2,
+          "sameSign": 0,
+          "sameSignRate": 0,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.493,
+          "medianOut": 0.2928,
+          "marketDownPairDays": 14,
+          "bothRawReturnsDown": 6,
+          "bothDownOnMarketDown": 0.4286
+        },
+        "sector_other_positive": {
+          "formed": 43894,
+          "tested": 43894,
+          "sameSign": 30606,
+          "sameSignRate": 0.6973,
+          "sameSignAtLeast045": 9740,
+          "medianIn": 0.3103,
+          "medianOut": 0.1866,
+          "marketDownPairDays": 307258,
+          "bothRawReturnsDown": 132072,
+          "bothDownOnMarketDown": 0.4298
+        },
+        "sector_selected_positive": {
+          "formed": 510,
+          "tested": 510,
+          "sameSign": 489,
+          "sameSignRate": 0.9588,
+          "sameSignAtLeast045": 364,
+          "medianIn": 0.7174,
+          "medianOut": 0.621,
+          "marketDownPairDays": 3570,
+          "bothRawReturnsDown": 1734,
+          "bothDownOnMarketDown": 0.4857
+        },
+        "sector_other_negative": {
+          "formed": 4729,
+          "tested": 4729,
+          "sameSign": 2662,
+          "sameSignRate": 0.5629,
+          "sameSignAtLeast045": 553,
+          "medianIn": -0.0779,
+          "medianOut": -0.0593,
+          "marketDownPairDays": 33103,
+          "bothRawReturnsDown": 13909,
+          "bothDownOnMarketDown": 0.4202
+        },
+        "sector_selected_negative": {
+          "formed": 8,
+          "tested": 8,
+          "sameSign": 8,
+          "sameSignRate": 1,
+          "sameSignAtLeast045": 3,
+          "medianIn": -0.4735,
+          "medianOut": -0.4061,
+          "marketDownPairDays": 56,
+          "bothRawReturnsDown": 25,
+          "bothDownOnMarketDown": 0.4464
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 21397,
+          "nextDayBeatCSI300": 12540,
+          "rate": 0.5861,
+          "medianExcessPp": 0.33,
+          "meanExcessPp": 0.5054
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 4502,
+          "nextDayBeatCSI300": 2326,
+          "rate": 0.5167,
+          "medianExcessPp": 0.07,
+          "meanExcessPp": 0.2456
+        }
+      },
+      "matchedLag": {
+        "days": 13,
+        "industryDays": 611,
+        "meanNextDaySpreadPp": 0.0797,
+        "medianDailySpreadPp": -0.0374
+      }
+    },
+    {
+      "month": "2026-03",
+      "trainStart": "2025-11-26",
+      "trainEnd": "2026-02-27",
+      "testStart": "2026-03-02",
+      "testEnd": "2026-03-31",
+      "sessions": 22,
+      "formedStocks": 5427,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_negative": {
+          "formed": 9194,
+          "tested": 9165,
+          "sameSign": 1905,
+          "sameSignRate": 0.2079,
+          "sameSignAtLeast045": 57,
+          "medianIn": -0.0599,
+          "medianOut": 0.2376,
+          "marketDownPairDays": 109751,
+          "bothRawReturnsDown": 70361,
+          "bothDownOnMarketDown": 0.6411
+        },
+        "peer_other_positive": {
+          "formed": 82054,
+          "tested": 81744,
+          "sameSign": 73376,
+          "sameSignRate": 0.8976,
+          "sameSignAtLeast045": 34923,
+          "medianIn": 0.2588,
+          "medianOut": 0.3958,
+          "marketDownPairDays": 980047,
+          "bothRawReturnsDown": 648584,
+          "bothDownOnMarketDown": 0.6618
+        },
+        "peer_selected_positive": {
+          "formed": 5423,
+          "tested": 5415,
+          "sameSign": 5246,
+          "sameSignRate": 0.9688,
+          "sameSignAtLeast045": 3764,
+          "medianIn": 0.6108,
+          "medianOut": 0.603,
+          "marketDownPairDays": 64953,
+          "bothRawReturnsDown": 43554,
+          "bothDownOnMarketDown": 0.6705
+        },
+        "own_other_positive": {
+          "formed": 2323,
+          "tested": 2317,
+          "sameSign": 2190,
+          "sameSignRate": 0.9452,
+          "sameSignAtLeast045": 1297,
+          "medianIn": 0.3143,
+          "medianOut": 0.4984,
+          "marketDownPairDays": 27764,
+          "bothRawReturnsDown": 19747,
+          "bothDownOnMarketDown": 0.7112
+        },
+        "own_selected_positive": {
+          "formed": 2874,
+          "tested": 2873,
+          "sameSign": 2847,
+          "sameSignRate": 0.991,
+          "sameSignAtLeast045": 2404,
+          "medianIn": 0.6293,
+          "medianOut": 0.7136,
+          "marketDownPairDays": 34467,
+          "bothRawReturnsDown": 24709,
+          "bothDownOnMarketDown": 0.7169
+        },
+        "own_other_negative": {
+          "formed": 91,
+          "tested": 91,
+          "sameSign": 9,
+          "sameSignRate": 0.0989,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.0396,
+          "medianOut": 0.3367,
+          "marketDownPairDays": 1091,
+          "bothRawReturnsDown": 731,
+          "bothDownOnMarketDown": 0.67
+        },
+        "sector_other_positive": {
+          "formed": 42302,
+          "tested": 42302,
+          "sameSign": 36171,
+          "sameSignRate": 0.8551,
+          "sameSignAtLeast045": 18088,
+          "medianIn": 0.2739,
+          "medianOut": 0.3872,
+          "marketDownPairDays": 507624,
+          "bothRawReturnsDown": 354146,
+          "bothDownOnMarketDown": 0.6977
+        },
+        "sector_selected_positive": {
+          "formed": 499,
+          "tested": 499,
+          "sameSign": 493,
+          "sameSignRate": 0.988,
+          "sameSignAtLeast045": 418,
+          "medianIn": 0.7095,
+          "medianOut": 0.726,
+          "marketDownPairDays": 5988,
+          "bothRawReturnsDown": 4420,
+          "bothDownOnMarketDown": 0.7381
+        },
+        "sector_other_negative": {
+          "formed": 6326,
+          "tested": 6326,
+          "sameSign": 2537,
+          "sameSignRate": 0.401,
+          "sameSignAtLeast045": 321,
+          "medianIn": -0.0807,
+          "medianOut": 0.086,
+          "marketDownPairDays": 75912,
+          "bothRawReturnsDown": 49184,
+          "bothDownOnMarketDown": 0.6479
+        },
+        "sector_selected_negative": {
+          "formed": 14,
+          "tested": 14,
+          "sameSign": 12,
+          "sameSignRate": 0.8571,
+          "sameSignAtLeast045": 3,
+          "medianIn": -0.4896,
+          "medianOut": -0.3699,
+          "marketDownPairDays": 168,
+          "bothRawReturnsDown": 86,
+          "bothDownOnMarketDown": 0.5119
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 40182,
+          "nextDayBeatCSI300": 18383,
+          "rate": 0.4575,
+          "medianExcessPp": -0.2,
+          "meanExcessPp": -0.1672
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 6784,
+          "nextDayBeatCSI300": 2743,
+          "rate": 0.4043,
+          "medianExcessPp": -0.51,
+          "meanExcessPp": -0.388
+        }
+      },
+      "matchedLag": {
+        "days": 21,
+        "industryDays": 945,
+        "meanNextDaySpreadPp": -0.0095,
+        "medianDailySpreadPp": -0.0246
+      }
+    },
+    {
+      "month": "2026-04",
+      "trainStart": "2025-12-26",
+      "trainEnd": "2026-03-31",
+      "testStart": "2026-04-01",
+      "testEnd": "2026-04-30",
+      "sessions": 21,
+      "formedStocks": 5445,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_negative": {
+          "formed": 5453,
+          "tested": 5442,
+          "sameSign": 2022,
+          "sameSignRate": 0.3716,
+          "sameSignAtLeast045": 71,
+          "medianIn": -0.0575,
+          "medianOut": 0.0839,
+          "marketDownPairDays": 48689,
+          "bothRawReturnsDown": 21894,
+          "bothDownOnMarketDown": 0.4497
+        },
+        "peer_other_positive": {
+          "formed": 85659,
+          "tested": 85365,
+          "sameSign": 64922,
+          "sameSignRate": 0.7605,
+          "sameSignAtLeast045": 15854,
+          "medianIn": 0.311,
+          "medianOut": 0.1979,
+          "marketDownPairDays": 765520,
+          "bothRawReturnsDown": 392433,
+          "bothDownOnMarketDown": 0.5126
+        },
+        "peer_selected_positive": {
+          "formed": 6255,
+          "tested": 6227,
+          "sameSign": 5531,
+          "sameSignRate": 0.8882,
+          "sameSignAtLeast045": 2562,
+          "medianIn": 0.6392,
+          "medianOut": 0.3812,
+          "marketDownPairDays": 55938,
+          "bothRawReturnsDown": 30605,
+          "bothDownOnMarketDown": 0.5471
+        },
+        "own_other_positive": {
+          "formed": 1837,
+          "tested": 1837,
+          "sameSign": 1564,
+          "sameSignRate": 0.8514,
+          "sameSignAtLeast045": 518,
+          "medianIn": 0.3287,
+          "medianOut": 0.3013,
+          "marketDownPairDays": 16484,
+          "bothRawReturnsDown": 8699,
+          "bothDownOnMarketDown": 0.5277
+        },
+        "own_selected_positive": {
+          "formed": 3434,
+          "tested": 3425,
+          "sameSign": 3254,
+          "sameSignRate": 0.9501,
+          "sameSignAtLeast045": 2028,
+          "medianIn": 0.6485,
+          "medianOut": 0.513,
+          "marketDownPairDays": 30793,
+          "bothRawReturnsDown": 18054,
+          "bothDownOnMarketDown": 0.5863
+        },
+        "own_other_negative": {
+          "formed": 42,
+          "tested": 42,
+          "sameSign": 12,
+          "sameSignRate": 0.2857,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0642,
+          "medianOut": 0.1969,
+          "marketDownPairDays": 375,
+          "bothRawReturnsDown": 189,
+          "bothDownOnMarketDown": 0.504
+        },
+        "peer_selected_negative": {
+          "formed": 2,
+          "tested": 2,
+          "sameSign": 0,
+          "sameSignRate": 0,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.4848,
+          "medianOut": 0.0393,
+          "marketDownPairDays": 18,
+          "bothRawReturnsDown": 5,
+          "bothDownOnMarketDown": 0.2778
+        },
+        "sector_other_positive": {
+          "formed": 41501,
+          "tested": 41501,
+          "sameSign": 33873,
+          "sameSignRate": 0.8162,
+          "sameSignAtLeast045": 9719,
+          "medianIn": 0.3196,
+          "medianOut": 0.2539,
+          "marketDownPairDays": 372920,
+          "bothRawReturnsDown": 213425,
+          "bothDownOnMarketDown": 0.5723
+        },
+        "sector_other_negative": {
+          "formed": 7064,
+          "tested": 7064,
+          "sameSign": 2792,
+          "sameSignRate": 0.3952,
+          "sameSignAtLeast045": 173,
+          "medianIn": -0.1072,
+          "medianOut": 0.082,
+          "marketDownPairDays": 63544,
+          "bothRawReturnsDown": 30565,
+          "bothDownOnMarketDown": 0.481
+        },
+        "sector_selected_positive": {
+          "formed": 506,
+          "tested": 506,
+          "sameSign": 490,
+          "sameSignRate": 0.9684,
+          "sameSignAtLeast045": 351,
+          "medianIn": 0.7561,
+          "medianOut": 0.591,
+          "marketDownPairDays": 4550,
+          "bothRawReturnsDown": 2848,
+          "bothDownOnMarketDown": 0.6259
+        },
+        "sector_selected_negative": {
+          "formed": 70,
+          "tested": 70,
+          "sameSign": 63,
+          "sameSignRate": 0.9,
+          "sameSignAtLeast045": 7,
+          "medianIn": -0.4887,
+          "medianOut": -0.2125,
+          "marketDownPairDays": 630,
+          "bothRawReturnsDown": 236,
+          "bothDownOnMarketDown": 0.3746
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 32693,
+          "nextDayBeatCSI300": 14218,
+          "rate": 0.4349,
+          "medianExcessPp": -0.26,
+          "meanExcessPp": 0.0005
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 9809,
+          "nextDayBeatCSI300": 4299,
+          "rate": 0.4383,
+          "medianExcessPp": -0.28,
+          "meanExcessPp": -0.0303
+        }
+      },
+      "matchedLag": {
+        "days": 20,
+        "industryDays": 1186,
+        "meanNextDaySpreadPp": -0.0625,
+        "medianDailySpreadPp": 0.0042
+      }
+    },
+    {
+      "month": "2026-05",
+      "trainStart": "2026-01-28",
+      "trainEnd": "2026-04-30",
+      "testStart": "2026-05-06",
+      "testEnd": "2026-05-29",
+      "sessions": 18,
+      "formedStocks": 5459,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 84266,
+          "tested": 84011,
+          "sameSign": 70877,
+          "sameSignRate": 0.8437,
+          "sameSignAtLeast045": 27723,
+          "medianIn": 0.279,
+          "medianOut": 0.3202,
+          "marketDownPairDays": 755727,
+          "bothRawReturnsDown": 398991,
+          "bothDownOnMarketDown": 0.528
+        },
+        "peer_other_negative": {
+          "formed": 7424,
+          "tested": 7395,
+          "sameSign": 1980,
+          "sameSignRate": 0.2677,
+          "sameSignAtLeast045": 78,
+          "medianIn": -0.0591,
+          "medianOut": 0.1806,
+          "marketDownPairDays": 66465,
+          "bothRawReturnsDown": 32607,
+          "bothDownOnMarketDown": 0.4906
+        },
+        "peer_selected_positive": {
+          "formed": 5795,
+          "tested": 5779,
+          "sameSign": 5396,
+          "sameSignRate": 0.9337,
+          "sameSignAtLeast045": 3369,
+          "medianIn": 0.6208,
+          "medianOut": 0.5091,
+          "marketDownPairDays": 52004,
+          "bothRawReturnsDown": 29158,
+          "bothDownOnMarketDown": 0.5607
+        },
+        "own_other_negative": {
+          "formed": 54,
+          "tested": 54,
+          "sameSign": 9,
+          "sameSignRate": 0.1667,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.048,
+          "medianOut": 0.2908,
+          "marketDownPairDays": 484,
+          "bothRawReturnsDown": 255,
+          "bothDownOnMarketDown": 0.5269
+        },
+        "own_selected_positive": {
+          "formed": 3121,
+          "tested": 3115,
+          "sameSign": 3052,
+          "sameSignRate": 0.9798,
+          "sameSignAtLeast045": 2317,
+          "medianIn": 0.6319,
+          "medianOut": 0.6354,
+          "marketDownPairDays": 28034,
+          "bothRawReturnsDown": 16958,
+          "bothDownOnMarketDown": 0.6049
+        },
+        "own_other_positive": {
+          "formed": 2148,
+          "tested": 2144,
+          "sameSign": 1939,
+          "sameSignRate": 0.9044,
+          "sameSignAtLeast045": 979,
+          "medianIn": 0.3183,
+          "medianOut": 0.4197,
+          "marketDownPairDays": 19286,
+          "bothRawReturnsDown": 10848,
+          "bothDownOnMarketDown": 0.5625
+        },
+        "sector_other_positive": {
+          "formed": 40467,
+          "tested": 40467,
+          "sameSign": 33748,
+          "sameSignRate": 0.834,
+          "sameSignAtLeast045": 14508,
+          "medianIn": 0.3016,
+          "medianOut": 0.3373,
+          "marketDownPairDays": 364203,
+          "bothRawReturnsDown": 217342,
+          "bothDownOnMarketDown": 0.5968
+        },
+        "sector_other_negative": {
+          "formed": 8147,
+          "tested": 8147,
+          "sameSign": 3129,
+          "sameSignRate": 0.3841,
+          "sameSignAtLeast045": 405,
+          "medianIn": -0.1073,
+          "medianOut": 0.0976,
+          "marketDownPairDays": 73323,
+          "bothRawReturnsDown": 39549,
+          "bothDownOnMarketDown": 0.5394
+        },
+        "sector_selected_positive": {
+          "formed": 487,
+          "tested": 487,
+          "sameSign": 476,
+          "sameSignRate": 0.9774,
+          "sameSignAtLeast045": 389,
+          "medianIn": 0.7507,
+          "medianOut": 0.661,
+          "marketDownPairDays": 4383,
+          "bothRawReturnsDown": 2822,
+          "bothDownOnMarketDown": 0.6439
+        },
+        "sector_selected_negative": {
+          "formed": 40,
+          "tested": 40,
+          "sameSign": 34,
+          "sameSignRate": 0.85,
+          "sameSignAtLeast045": 14,
+          "medianIn": -0.4894,
+          "medianOut": -0.3689,
+          "marketDownPairDays": 360,
+          "bothRawReturnsDown": 149,
+          "bothDownOnMarketDown": 0.4139
+        }
+      },
+      "weakPeerNextClose": {
+        "peerUpAtLeast1": {
+          "stockDates": 8617,
+          "nextDayBeatCSI300": 3402,
+          "rate": 0.3948,
+          "medianExcessPp": -0.66,
+          "meanExcessPp": -0.461
+        },
+        "noPeerUpAtLeast1": {
+          "stockDates": 30717,
+          "nextDayBeatCSI300": 12788,
+          "rate": 0.4163,
+          "medianExcessPp": -0.45,
+          "meanExcessPp": -0.2291
+        }
+      },
+      "matchedLag": {
+        "days": 17,
+        "industryDays": 1127,
+        "meanNextDaySpreadPp": -0.013,
+        "medianDailySpreadPp": -0.0618
+      }
+    },
+    {
+      "month": "2026-06",
+      "trainStart": "2026-03-03",
+      "trainEnd": "2026-05-29",
+      "testStart": "2026-06-01",
+      "testEnd": "2026-06-30",
+      "sessions": 21,
+      "formedStocks": 5464,
+      "formedSectors": 314,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 84348,
+          "tested": 84273,
+          "sameSign": 72586,
+          "sameSignRate": 0.8613,
+          "sameSignAtLeast045": 30182,
+          "medianIn": 0.2698,
+          "medianOut": 0.3384,
+          "marketDownPairDays": 757525,
+          "bothRawReturnsDown": 335612,
+          "bothDownOnMarketDown": 0.443
+        },
+        "peer_other_negative": {
+          "formed": 8199,
+          "tested": 8169,
+          "sameSign": 2254,
+          "sameSignRate": 0.2759,
+          "sameSignAtLeast045": 109,
+          "medianIn": -0.0607,
+          "medianOut": 0.1651,
+          "marketDownPairDays": 73332,
+          "bothRawReturnsDown": 30196,
+          "bothDownOnMarketDown": 0.4118
+        },
+        "peer_selected_positive": {
+          "formed": 5489,
+          "tested": 5477,
+          "sameSign": 5278,
+          "sameSignRate": 0.9637,
+          "sameSignAtLeast045": 3670,
+          "medianIn": 0.605,
+          "medianOut": 0.5809,
+          "marketDownPairDays": 49255,
+          "bothRawReturnsDown": 23837,
+          "bothDownOnMarketDown": 0.484
+        },
+        "own_other_negative": {
+          "formed": 68,
+          "tested": 67,
+          "sameSign": 13,
+          "sameSignRate": 0.194,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0377,
+          "medianOut": 0.2073,
+          "marketDownPairDays": 601,
+          "bothRawReturnsDown": 263,
+          "bothDownOnMarketDown": 0.4376
+        },
+        "own_selected_positive": {
+          "formed": 2989,
+          "tested": 2987,
+          "sameSign": 2949,
+          "sameSignRate": 0.9873,
+          "sameSignAtLeast045": 2438,
+          "medianIn": 0.6217,
+          "medianOut": 0.6828,
+          "marketDownPairDays": 26871,
+          "bothRawReturnsDown": 13757,
+          "bothDownOnMarketDown": 0.512
+        },
+        "own_other_positive": {
+          "formed": 2279,
+          "tested": 2275,
+          "sameSign": 2102,
+          "sameSignRate": 0.924,
+          "sameSignAtLeast045": 1047,
+          "medianIn": 0.3189,
+          "medianOut": 0.4214,
+          "marketDownPairDays": 20453,
+          "bothRawReturnsDown": 9432,
+          "bothDownOnMarketDown": 0.4612
+        },
+        "peer_selected_negative": {
+          "formed": 1,
+          "tested": 1,
+          "sameSign": 0,
+          "sameSignRate": 0,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.528,
+          "medianOut": 0.1394,
+          "marketDownPairDays": 9,
+          "bothRawReturnsDown": 2,
+          "bothDownOnMarketDown": 0.2222
+        },
+        "sector_other_positive": {
+          "formed": 42661,
+          "tested": 42661,
+          "sameSign": 38514,
+          "sameSignRate": 0.9028,
+          "sameSignAtLeast045": 20833,
+          "medianIn": 0.3117,
+          "medianOut": 0.4418,
+          "marketDownPairDays": 383949,
+          "bothRawReturnsDown": 187130,
+          "bothDownOnMarketDown": 0.4874
+        },
+        "sector_other_negative": {
+          "formed": 5965,
+          "tested": 5965,
+          "sameSign": 2425,
+          "sameSignRate": 0.4065,
+          "sameSignAtLeast045": 264,
+          "medianIn": -0.0883,
+          "medianOut": 0.0816,
+          "marketDownPairDays": 53685,
+          "bothRawReturnsDown": 22418,
+          "bothDownOnMarketDown": 0.4176
+        },
+        "sector_selected_positive": {
+          "formed": 499,
+          "tested": 499,
+          "sameSign": 498,
+          "sameSignRate": 0.998,
+          "sameSignAtLeast045": 450,
+          "medianIn": 0.7383,
+          "medianOut": 0.7313,
+          "marketDownPairDays": 4491,
+          "bothRawReturnsDown": 2419,
+          "bothDownOnMarketDown": 0.5386
+        },
+        "sector_selected_negative": {
+          "formed": 16,
+          "tested": 16,
+          "sameSign": 15,
+          "sameSignRate": 0.9375,
+          "sameSignAtLeast045": 6,
+          "medianIn": -0.4837,
+          "medianOut": -0.37,
+          "marketDownPairDays": 144,
+          "bothRawReturnsDown": 35,
+          "bothDownOnMarketDown": 0.2431
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 37946,
+          "nextDayBeatCSI300": 13878,
+          "rate": 0.3657,
+          "medianExcessPp": -0.91,
+          "meanExcessPp": -0.4755
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 9631,
+          "nextDayBeatCSI300": 3642,
+          "rate": 0.3782,
+          "medianExcessPp": -0.93,
+          "meanExcessPp": -0.4154
+        }
+      },
+      "matchedLag": {
+        "days": 20,
+        "industryDays": 1295,
+        "meanNextDaySpreadPp": -0.076,
+        "medianDailySpreadPp": -0.0429
+      }
+    },
+    {
+      "month": "2026-07",
+      "trainStart": "2026-04-01",
+      "trainEnd": "2026-06-30",
+      "testStart": "2026-07-01",
+      "testEnd": "2026-07-31",
+      "sessions": 23,
+      "formedStocks": 5482,
+      "formedSectors": 315,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 85647,
+          "tested": 85360,
+          "sameSign": 81063,
+          "sameSignRate": 0.9497,
+          "sameSignAtLeast045": 46314,
+          "medianIn": 0.2812,
+          "medianOut": 0.4782,
+          "marketDownPairDays": 1108435,
+          "bothRawReturnsDown": 530261,
+          "bothDownOnMarketDown": 0.4784
+        },
+        "peer_other_negative": {
+          "formed": 7637,
+          "tested": 7597,
+          "sameSign": 1294,
+          "sameSignRate": 0.1703,
+          "sameSignAtLeast045": 37,
+          "medianIn": -0.0602,
+          "medianOut": 0.28,
+          "marketDownPairDays": 98542,
+          "bothRawReturnsDown": 47925,
+          "bothDownOnMarketDown": 0.4863
+        },
+        "peer_selected_positive": {
+          "formed": 5557,
+          "tested": 5540,
+          "sameSign": 5489,
+          "sameSignRate": 0.9908,
+          "sameSignAtLeast045": 4490,
+          "medianIn": 0.617,
+          "medianOut": 0.6792,
+          "marketDownPairDays": 71952,
+          "bothRawReturnsDown": 34009,
+          "bothDownOnMarketDown": 0.4727
+        },
+        "own_other_positive": {
+          "formed": 2185,
+          "tested": 2180,
+          "sameSign": 2142,
+          "sameSignRate": 0.9826,
+          "sameSignAtLeast045": 1538,
+          "medianIn": 0.3225,
+          "medianOut": 0.5811,
+          "marketDownPairDays": 28291,
+          "bothRawReturnsDown": 15573,
+          "bothDownOnMarketDown": 0.5505
+        },
+        "own_selected_positive": {
+          "formed": 3099,
+          "tested": 3097,
+          "sameSign": 3087,
+          "sameSignRate": 0.9968,
+          "sameSignAtLeast045": 2855,
+          "medianIn": 0.6306,
+          "medianOut": 0.76,
+          "marketDownPairDays": 40242,
+          "bothRawReturnsDown": 21005,
+          "bothDownOnMarketDown": 0.522
+        },
+        "own_other_negative": {
+          "formed": 69,
+          "tested": 69,
+          "sameSign": 9,
+          "sameSignRate": 0.1304,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0494,
+          "medianOut": 0.3784,
+          "marketDownPairDays": 896,
+          "bothRawReturnsDown": 473,
+          "bothDownOnMarketDown": 0.5279
+        },
+        "peer_selected_negative": {
+          "formed": 2,
+          "tested": 2,
+          "sameSign": 0,
+          "sameSignRate": 0,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.5041,
+          "medianOut": 0.1626,
+          "marketDownPairDays": 26,
+          "bothRawReturnsDown": 11,
+          "bothDownOnMarketDown": 0.4231
+        },
+        "sector_other_positive": {
+          "formed": 44255,
+          "tested": 44255,
+          "sameSign": 42637,
+          "sameSignRate": 0.9634,
+          "sameSignAtLeast045": 32162,
+          "medianIn": 0.3746,
+          "medianOut": 0.6022,
+          "marketDownPairDays": 575315,
+          "bothRawReturnsDown": 273468,
+          "bothDownOnMarketDown": 0.4753
+        },
+        "sector_selected_positive": {
+          "formed": 520,
+          "tested": 520,
+          "sameSign": 520,
+          "sameSignRate": 1,
+          "sameSignAtLeast045": 509,
+          "medianIn": 0.7582,
+          "medianOut": 0.8381,
+          "marketDownPairDays": 6760,
+          "bothRawReturnsDown": 3604,
+          "bothDownOnMarketDown": 0.5331
+        },
+        "sector_other_negative": {
+          "formed": 4657,
+          "tested": 4657,
+          "sameSign": 1910,
+          "sameSignRate": 0.4101,
+          "sameSignAtLeast045": 409,
+          "medianIn": -0.0928,
+          "medianOut": 0.0937,
+          "marketDownPairDays": 60541,
+          "bothRawReturnsDown": 27584,
+          "bothDownOnMarketDown": 0.4556
+        },
+        "sector_selected_negative": {
+          "formed": 23,
+          "tested": 23,
+          "sameSign": 22,
+          "sameSignRate": 0.9565,
+          "sameSignAtLeast045": 15,
+          "medianIn": -0.4862,
+          "medianOut": -0.5213,
+          "marketDownPairDays": 299,
+          "bothRawReturnsDown": 92,
+          "bothDownOnMarketDown": 0.3077
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 35849,
+          "nextDayBeatCSI300": 17837,
+          "rate": 0.4976,
+          "medianExcessPp": -0.01,
+          "meanExcessPp": -0.2308
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 8791,
+          "nextDayBeatCSI300": 4197,
+          "rate": 0.4774,
+          "medianExcessPp": -0.19,
+          "meanExcessPp": -0.2482
+        }
+      },
+      "matchedLag": {
+        "days": 22,
+        "industryDays": 1057,
+        "meanNextDaySpreadPp": 0.0451,
+        "medianDailySpreadPp": -0.0597
+      }
+    },
+    {
+      "month": "2026-08",
+      "trainStart": "2026-05-08",
+      "trainEnd": "2026-07-31",
+      "testStart": "2026-08-03",
+      "testEnd": "2026-08-31",
+      "sessions": 21,
+      "formedStocks": 5501,
+      "formedSectors": 315,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 87696,
+          "tested": 87457,
+          "sameSign": 73271,
+          "sameSignRate": 0.8378,
+          "sameSignAtLeast045": 26018,
+          "medianIn": 0.3464,
+          "medianOut": 0.2899,
+          "marketDownPairDays": 786489,
+          "bothRawReturnsDown": 319118,
+          "bothDownOnMarketDown": 0.4058
+        },
+        "peer_other_negative": {
+          "formed": 4799,
+          "tested": 4788,
+          "sameSign": 2036,
+          "sameSignRate": 0.4252,
+          "sameSignAtLeast045": 114,
+          "medianIn": -0.0681,
+          "medianOut": 0.0537,
+          "marketDownPairDays": 43058,
+          "bothRawReturnsDown": 16643,
+          "bothDownOnMarketDown": 0.3865
+        },
+        "peer_selected_positive": {
+          "formed": 6946,
+          "tested": 6937,
+          "sameSign": 6590,
+          "sameSignRate": 0.95,
+          "sameSignAtLeast045": 3989,
+          "medianIn": 0.6509,
+          "medianOut": 0.5122,
+          "marketDownPairDays": 62407,
+          "bothRawReturnsDown": 26474,
+          "bothDownOnMarketDown": 0.4242
+        },
+        "own_other_positive": {
+          "formed": 1555,
+          "tested": 1552,
+          "sameSign": 1387,
+          "sameSignRate": 0.8937,
+          "sameSignAtLeast045": 591,
+          "medianIn": 0.3466,
+          "medianOut": 0.3696,
+          "marketDownPairDays": 13959,
+          "bothRawReturnsDown": 5587,
+          "bothDownOnMarketDown": 0.4002
+        },
+        "own_selected_positive": {
+          "formed": 3777,
+          "tested": 3775,
+          "sameSign": 3711,
+          "sameSignRate": 0.983,
+          "sameSignAtLeast045": 2792,
+          "medianIn": 0.661,
+          "medianOut": 0.6181,
+          "marketDownPairDays": 33963,
+          "bothRawReturnsDown": 14738,
+          "bothDownOnMarketDown": 0.4339
+        },
+        "own_other_negative": {
+          "formed": 41,
+          "tested": 41,
+          "sameSign": 9,
+          "sameSignRate": 0.2195,
+          "sameSignAtLeast045": 1,
+          "medianIn": -0.0915,
+          "medianOut": 0.1527,
+          "marketDownPairDays": 369,
+          "bothRawReturnsDown": 140,
+          "bothDownOnMarketDown": 0.3794
+        },
+        "peer_selected_negative": {
+          "formed": 4,
+          "tested": 4,
+          "sameSign": 3,
+          "sameSignRate": 0.75,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.489,
+          "medianOut": -0.1182,
+          "marketDownPairDays": 36,
+          "bothRawReturnsDown": 16,
+          "bothDownOnMarketDown": 0.4444
+        },
+        "sector_other_positive": {
+          "formed": 44790,
+          "tested": 44790,
+          "sameSign": 39623,
+          "sameSignRate": 0.8846,
+          "sameSignAtLeast045": 18263,
+          "medianIn": 0.4734,
+          "medianOut": 0.3801,
+          "marketDownPairDays": 403110,
+          "bothRawReturnsDown": 150885,
+          "bothDownOnMarketDown": 0.3743
+        },
+        "sector_selected_positive": {
+          "formed": 531,
+          "tested": 531,
+          "sameSign": 530,
+          "sameSignRate": 0.9981,
+          "sameSignAtLeast045": 470,
+          "medianIn": 0.8151,
+          "medianOut": 0.7179,
+          "marketDownPairDays": 4779,
+          "bothRawReturnsDown": 2086,
+          "bothDownOnMarketDown": 0.4365
+        },
+        "sector_other_negative": {
+          "formed": 4042,
+          "tested": 4042,
+          "sameSign": 2570,
+          "sameSignRate": 0.6358,
+          "sameSignAtLeast045": 260,
+          "medianIn": -0.1288,
+          "medianOut": -0.0944,
+          "marketDownPairDays": 36378,
+          "bothRawReturnsDown": 11933,
+          "bothDownOnMarketDown": 0.328
+        },
+        "sector_selected_negative": {
+          "formed": 92,
+          "tested": 92,
+          "sameSign": 86,
+          "sameSignRate": 0.9348,
+          "sameSignAtLeast045": 29,
+          "medianIn": -0.507,
+          "medianOut": -0.3559,
+          "marketDownPairDays": 828,
+          "bothRawReturnsDown": 232,
+          "bothDownOnMarketDown": 0.2802
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 33496,
+          "nextDayBeatCSI300": 18467,
+          "rate": 0.5513,
+          "medianExcessPp": 0.26,
+          "meanExcessPp": 0.5351
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 10103,
+          "nextDayBeatCSI300": 5030,
+          "rate": 0.4979,
+          "medianExcessPp": -0.01,
+          "meanExcessPp": 0.3144
+        }
+      },
+      "matchedLag": {
+        "days": 20,
+        "industryDays": 1167,
+        "meanNextDaySpreadPp": -0.0282,
+        "medianDailySpreadPp": 0.0075
+      }
+    },
+    {
+      "month": "2026-09",
+      "trainStart": "2026-06-08",
+      "trainEnd": "2026-08-31",
+      "testStart": "2026-09-01",
+      "testEnd": "2026-09-30",
+      "sessions": 21,
+      "formedStocks": 5509,
+      "formedSectors": 315,
+      "groups": {
+        "peer_selected_positive": {
+          "formed": 7120,
+          "tested": 7103,
+          "sameSign": 6694,
+          "sameSignRate": 0.9424,
+          "sameSignAtLeast045": 4130,
+          "medianIn": 0.6507,
+          "medianOut": 0.5142,
+          "marketDownPairDays": 85180,
+          "bothRawReturnsDown": 41199,
+          "bothDownOnMarketDown": 0.4837
+        },
+        "peer_other_positive": {
+          "formed": 87432,
+          "tested": 87150,
+          "sameSign": 72499,
+          "sameSignRate": 0.8319,
+          "sameSignAtLeast045": 26694,
+          "medianIn": 0.3526,
+          "medianOut": 0.2943,
+          "marketDownPairDays": 1044594,
+          "bothRawReturnsDown": 492877,
+          "bothDownOnMarketDown": 0.4718
+        },
+        "peer_other_negative": {
+          "formed": 5232,
+          "tested": 5210,
+          "sameSign": 2396,
+          "sameSignRate": 0.4599,
+          "sameSignAtLeast045": 91,
+          "medianIn": -0.0726,
+          "medianOut": 0.0239,
+          "marketDownPairDays": 62371,
+          "bothRawReturnsDown": 28694,
+          "bothDownOnMarketDown": 0.4601
+        },
+        "peer_selected_negative": {
+          "formed": 6,
+          "tested": 6,
+          "sameSign": 4,
+          "sameSignRate": 0.6667,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.4803,
+          "medianOut": -0.1065,
+          "marketDownPairDays": 72,
+          "bothRawReturnsDown": 32,
+          "bothDownOnMarketDown": 0.4444
+        },
+        "own_other_positive": {
+          "formed": 1431,
+          "tested": 1424,
+          "sameSign": 1252,
+          "sameSignRate": 0.8792,
+          "sameSignAtLeast045": 525,
+          "medianIn": 0.3457,
+          "medianOut": 0.3471,
+          "marketDownPairDays": 17077,
+          "bothRawReturnsDown": 8756,
+          "bothDownOnMarketDown": 0.5127
+        },
+        "own_selected_positive": {
+          "formed": 3905,
+          "tested": 3901,
+          "sameSign": 3813,
+          "sameSignRate": 0.9774,
+          "sameSignAtLeast045": 2816,
+          "medianIn": 0.6601,
+          "medianOut": 0.6158,
+          "marketDownPairDays": 46795,
+          "bothRawReturnsDown": 24783,
+          "bothDownOnMarketDown": 0.5296
+        },
+        "own_other_negative": {
+          "formed": 46,
+          "tested": 46,
+          "sameSign": 21,
+          "sameSignRate": 0.4565,
+          "sameSignAtLeast045": 0,
+          "medianIn": -0.0549,
+          "medianOut": 0.074,
+          "marketDownPairDays": 552,
+          "bothRawReturnsDown": 264,
+          "bothDownOnMarketDown": 0.4783
+        },
+        "sector_other_positive": {
+          "formed": 44735,
+          "tested": 44735,
+          "sameSign": 38191,
+          "sameSignRate": 0.8537,
+          "sameSignAtLeast045": 15254,
+          "medianIn": 0.4667,
+          "medianOut": 0.3385,
+          "marketDownPairDays": 536820,
+          "bothRawReturnsDown": 259816,
+          "bothDownOnMarketDown": 0.484
+        },
+        "sector_selected_positive": {
+          "formed": 526,
+          "tested": 526,
+          "sameSign": 520,
+          "sameSignRate": 0.9886,
+          "sameSignAtLeast045": 449,
+          "medianIn": 0.8236,
+          "medianOut": 0.6932,
+          "marketDownPairDays": 6312,
+          "bothRawReturnsDown": 3433,
+          "bothDownOnMarketDown": 0.5439
+        },
+        "sector_other_negative": {
+          "formed": 4074,
+          "tested": 4074,
+          "sameSign": 2949,
+          "sameSignRate": 0.7239,
+          "sameSignAtLeast045": 387,
+          "medianIn": -0.136,
+          "medianOut": -0.1741,
+          "marketDownPairDays": 48888,
+          "bothRawReturnsDown": 20431,
+          "bothDownOnMarketDown": 0.4179
+        },
+        "sector_selected_negative": {
+          "formed": 120,
+          "tested": 120,
+          "sameSign": 119,
+          "sameSignRate": 0.9917,
+          "sameSignAtLeast045": 34,
+          "medianIn": -0.5192,
+          "medianOut": -0.3927,
+          "marketDownPairDays": 1440,
+          "bothRawReturnsDown": 552,
+          "bothDownOnMarketDown": 0.3833
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 42207,
+          "nextDayBeatCSI300": 21599,
+          "rate": 0.5117,
+          "medianExcessPp": 0.06,
+          "meanExcessPp": 0.2032
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 11005,
+          "nextDayBeatCSI300": 5400,
+          "rate": 0.4907,
+          "medianExcessPp": -0.04,
+          "meanExcessPp": 0.1354
+        }
+      },
+      "matchedLag": {
+        "days": 20,
+        "industryDays": 1404,
+        "meanNextDaySpreadPp": -0.0073,
+        "medianDailySpreadPp": 0.0103
+      }
+    },
+    {
+      "month": "2026-10",
+      "trainStart": "2026-07-08",
+      "trainEnd": "2026-09-30",
+      "testStart": "2026-10-08",
+      "testEnd": "2026-10-30",
+      "sessions": 17,
+      "formedStocks": 5523,
+      "formedSectors": 315,
+      "groups": {
+        "peer_other_positive": {
+          "formed": 87598,
+          "tested": 87400,
+          "sameSign": 75601,
+          "sameSignRate": 0.865,
+          "sameSignAtLeast045": 31042,
+          "medianIn": 0.3403,
+          "medianOut": 0.3419,
+          "marketDownPairDays": 1048205,
+          "bothRawReturnsDown": 617158,
+          "bothDownOnMarketDown": 0.5888
+        },
+        "peer_other_negative": {
+          "formed": 5631,
+          "tested": 5623,
+          "sameSign": 1662,
+          "sameSignRate": 0.2956,
+          "sameSignAtLeast045": 97,
+          "medianIn": -0.073,
+          "medianOut": 0.1676,
+          "marketDownPairDays": 67406,
+          "bothRawReturnsDown": 37088,
+          "bothDownOnMarketDown": 0.5502
+        },
+        "peer_selected_positive": {
+          "formed": 7039,
+          "tested": 7026,
+          "sameSign": 6594,
+          "sameSignRate": 0.9385,
+          "sameSignAtLeast045": 4046,
+          "medianIn": 0.6514,
+          "medianOut": 0.5103,
+          "marketDownPairDays": 84295,
+          "bothRawReturnsDown": 50685,
+          "bothDownOnMarketDown": 0.6013
+        },
+        "own_other_positive": {
+          "formed": 1521,
+          "tested": 1518,
+          "sameSign": 1368,
+          "sameSignRate": 0.9012,
+          "sameSignAtLeast045": 705,
+          "medianIn": 0.3481,
+          "medianOut": 0.4264,
+          "marketDownPairDays": 18206,
+          "bothRawReturnsDown": 11281,
+          "bothDownOnMarketDown": 0.6196
+        },
+        "own_selected_positive": {
+          "formed": 3827,
+          "tested": 3822,
+          "sameSign": 3733,
+          "sameSignRate": 0.9767,
+          "sameSignAtLeast045": 2824,
+          "medianIn": 0.6561,
+          "medianOut": 0.6214,
+          "marketDownPairDays": 45857,
+          "bothRawReturnsDown": 29510,
+          "bothDownOnMarketDown": 0.6435
+        },
+        "own_other_negative": {
+          "formed": 47,
+          "tested": 47,
+          "sameSign": 11,
+          "sameSignRate": 0.234,
+          "sameSignAtLeast045": 2,
+          "medianIn": -0.0557,
+          "medianOut": 0.1862,
+          "marketDownPairDays": 564,
+          "bothRawReturnsDown": 312,
+          "bothDownOnMarketDown": 0.5532
+        },
+        "peer_selected_negative": {
+          "formed": 9,
+          "tested": 9,
+          "sameSign": 7,
+          "sameSignRate": 0.7778,
+          "sameSignAtLeast045": 2,
+          "medianIn": -0.4559,
+          "medianOut": -0.1813,
+          "marketDownPairDays": 108,
+          "bothRawReturnsDown": 48,
+          "bothDownOnMarketDown": 0.4444
+        },
+        "sector_other_positive": {
+          "formed": 44427,
+          "tested": 44122,
+          "sameSign": 36664,
+          "sameSignRate": 0.831,
+          "sameSignAtLeast045": 14464,
+          "medianIn": 0.4509,
+          "medianOut": 0.3177,
+          "marketDownPairDays": 529464,
+          "bothRawReturnsDown": 327383,
+          "bothDownOnMarketDown": 0.6183
+        },
+        "sector_other_negative": {
+          "formed": 4359,
+          "tested": 4352,
+          "sameSign": 2132,
+          "sameSignRate": 0.4899,
+          "sameSignAtLeast045": 394,
+          "medianIn": -0.1287,
+          "medianOut": 0.0077,
+          "marketDownPairDays": 52224,
+          "bothRawReturnsDown": 26476,
+          "bothDownOnMarketDown": 0.507
+        },
+        "sector_selected_positive": {
+          "formed": 522,
+          "tested": 520,
+          "sameSign": 508,
+          "sameSignRate": 0.9769,
+          "sameSignAtLeast045": 419,
+          "medianIn": 0.8264,
+          "medianOut": 0.6926,
+          "marketDownPairDays": 6240,
+          "bothRawReturnsDown": 4137,
+          "bothDownOnMarketDown": 0.663
+        },
+        "sector_selected_negative": {
+          "formed": 147,
+          "tested": 147,
+          "sameSign": 130,
+          "sameSignRate": 0.8844,
+          "sameSignAtLeast045": 63,
+          "medianIn": -0.5373,
+          "medianOut": -0.3605,
+          "marketDownPairDays": 1764,
+          "bothRawReturnsDown": 848,
+          "bothDownOnMarketDown": 0.4807
+        }
+      },
+      "weakPeerNextClose": {
+        "noPeerUpAtLeast1": {
+          "stockDates": 38227,
+          "nextDayBeatCSI300": 17817,
+          "rate": 0.4661,
+          "medianExcessPp": -0.17,
+          "meanExcessPp": -0.1326
+        },
+        "peerUpAtLeast1": {
+          "stockDates": 8100,
+          "nextDayBeatCSI300": 3540,
+          "rate": 0.437,
+          "medianExcessPp": -0.37,
+          "meanExcessPp": -0.3168
+        }
+      },
+      "matchedLag": {
+        "days": 16,
+        "industryDays": 1079,
+        "meanNextDaySpreadPp": -0.0761,
+        "medianDailySpreadPp": -0.0522
+      }
+    }
+  ]
+}

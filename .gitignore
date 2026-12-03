@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+*.p12
+*.dpapi
+*.apk
+*.idsig
+/交易前检查-电脑端.zip
+node_modules/
+成交记录/
+.env
