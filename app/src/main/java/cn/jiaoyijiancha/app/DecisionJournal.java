@@ -52,6 +52,13 @@ final class DecisionJournal extends SQLiteOpenHelper {
         entry.put("orderPayoff", meta.opt("orderPayoff"));
         entry.put("orderComparison",meta.opt("orderComparison"));
         entry.put("tradePoint", meta.opt("tradePoint"));
+        JSONObject alternatives = meta.optJSONObject("orderAlternatives");
+        JSONObject strategy = advice.optJSONObject("strategy");
+        if (meta.optBoolean("screenshotReview") && alternatives != null && code.equals(alternatives.optString("targetCode"))
+                && (strategy == null || !strategy.optBoolean("expired"))
+                && ("none".equals(alternatives.optString("status")) || alternatives.optLong("validUntilMs") > System.currentTimeMillis())) {
+            entry.put("orderAlternatives", alternatives);
+        }
         entry.put("activityScreen", meta.opt("activityScreen"));
         entry.put("sectorBuyingSummary", meta.opt("sectorBuyingSummary"));
         entry.put("monthlyLinkage", meta.opt("monthlyLinkage"));

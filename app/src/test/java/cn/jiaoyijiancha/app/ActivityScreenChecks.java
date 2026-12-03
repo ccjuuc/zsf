@@ -141,8 +141,14 @@ final class ActivityScreenChecks {
         rows = window();
         JSONObject reused = ActivityScreen.payoff(tape(rows),SYMBOL,100,100,NOW,NOW);
         check(reused != null && reused.getBoolean("available") && reused.getDouble("stop") == 99.99, "reuse 21 anchored raw sessions for payoff");
+        check(reused.getDouble("ma5")==100,"candidate MA5 uses the five complete daily closes verified with its quote");
         check(Math.abs(ActivityScreen.payoff(tape(rows),SYMBOL,103,100,NOW,NOW).getDouble("fiveDayChangePct")-3)<1e-9,
                 "current price compared to close five sessions earlier");
+        JSONArray subCent=window();
+        subCent.put(idx(subCent,"2026-11-26"),row("2026-11-26","100","0.01"));
+        subCent.put(idx(subCent,"2026-11-27"),row("2026-11-27","100.01","-0.01"));
+        check("100.002".equals(ActivityScreen.payoff(tape(subCent),SYMBOL,100,100,NOW,NOW).getString("ma5")),
+                "anchored five-day mean retains sub-cent precision until the executable tick is calculated");
         rows.put(idx(rows,"2026-11-18"),row("2026-11-18","98","0"));
         check(ActivityScreen.payoff(tape(rows),SYMBOL,100,100,NOW,NOW) == null, "ex-right discontinuity requests separate adjusted history");
         check(ActivityScreen.payoff(tape(window()),SYMBOL,100,99,NOW,NOW) == null, "detached current price reference cannot reuse payoff");

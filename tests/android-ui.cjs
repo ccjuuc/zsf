@@ -666,8 +666,11 @@ function browserChecks() {
   const activity = {code:brokerOrder.code,state:'block',max6Pct:7,max2Pct:3,sessions6:123,expected6:123,sessions2:40,expected2:40};
   const board = {code:'BK0473',name:'证券',available:true,asOf:'2026-12-02',direction:'向上',position:'上方',ma5:1090};
   const trends = {asOf:board.asOf,stock:{code:brokerOrder.code,name:'国信证券'},sector:board};
-  const recovery = {available:true,subjectCode:board.code,referenceCode:'000300',subject:{recoveredPct:35,reboundPct:1},reboundGapPp:-1.5};
-  const measuredBoard = {code:brokerOrder.code,sectorCode:board.code,sectorName:board.name,benchmarkCode:'000300',sectorRecovery:recovery};
+  const priorClose = '2026-12-02T15:00:00+08:00';
+  const recovery = {available:true,subjectCode:board.code,referenceCode:'000300',marketCode:'000300',asOfMs:Date.parse(priorClose),referenceAsOfMs:Date.parse(priorClose),
+    subject:{recoveredPct:35,reboundPct:1},reboundGapPp:-1.5};
+  const measuredBoard = {code:brokerOrder.code,sectorCode:board.code,sectorName:board.name,marketCode:'000300',basis:'已完成收盘',
+    asOf:priorClose,benchmarkCode:'000300',sectorRecovery:recovery};
   const middayPool = {targetCode:brokerOrder.code,status:'peers',session:'reference',asOf:'2026-12-02',validUntilMs:reopen,
     rows:[{...betterPeer,sector:board.name,relation:'sameSector'}]};
   const midday = {activityScreen:activity,trends,orderComparison:measuredBoard,marketFreshness:'午间快照',marketAsOf:morning,
@@ -678,7 +681,8 @@ function browserChecks() {
     get('reportTitle').textContent===lunchStrategy.decision && get('analysisSummary').textContent.includes('国信证券未过活跃度门槛') &&
     get('analysisSummary').textContent.includes('6 个月') &&
     !get('analysisSummary').textContent.includes('午休') && get('orderSector').textContent.includes('所属板块 · 证券') &&
-    get('orderSector').textContent.includes('可继续比较同行') && get('orderSector').textContent.includes('落后 1.5 个百分点') &&
+    get('orderSector').textContent.includes('五日趋势通过') && get('orderSector').textContent.includes('修复') &&
+    get('orderSector').textContent.includes('落后 1.5 个百分点') &&
     get('orderTradePoint').textContent.includes('本次无买点') && !get('orderTradePoint').textContent.includes('8.99') &&
     get('orderAlternatives').textContent.includes('同板块') && get('orderAlternatives').textContent.includes('仅观察') &&
     !get('orderAlternatives').textContent.includes('13:00') && !get('orderAlternatives').textContent.includes('午盘'));
@@ -718,29 +722,70 @@ function browserChecks() {
     get('orderAlternatives').textContent.includes(betterPeer.advantage));
   get('resultBack').click();
   const intraAlternatives = {status:'watchPeers',session:'live',targetCode:closedOrder.code,asOf:enteredAt,
-    validUntilMs:scanTime+180000,rows:[{...betterPeer,relation:'sameSector',entryEligible:false,advantage:'同刻涨幅较原股高 0.8 个百分点。'}]};
+    validUntilMs:scanTime+180000,rows:[{...betterPeer,relation:'sameSector',entryEligible:false,advantage:'同刻涨幅较原股高 0.8 个百分点。',
+      entryChecks:[{label:'活跃度',status:'pass'},{label:'价格空间',status:'unknown'},
+        {label:'同刻量比',status:'fail',detail:'0.62 倍'},{label:'观察价区间',status:'pass',detail:'该股 6.41 元至 6.45 元'}],
+      nextCheck:'下一根完整五分钟线复核量比。'},
+      {...betterPeer,code:'600007',name:'同行丙',relation:'sameSector',entryEligible:false,entryChecks:[
+        {label:'分时量',status:'fail',detail:'0.62 倍'},
+        {label:'观察价区间',status:'fail',priority:'blocking',detail:'趋势最低 6.38 元，空间最高 6.37 元。'}],
+      nextCheck:'当前无合适买价。等五日线、目标位或风险位更新后再算。'}]};
   const buyPoint = {code:closedOrder.code,side:'买入',state:'watch',price:'观察参考 9.87 元',timing:'下一根完整5分钟后复核。',
     trigger:'个股重新站上分时均价。',trend:'大盘企稳、板块放量。',invalidation:'跌破前低。',validUntilMs:scanTime+30000};
+  const refreshedBoard = {...board,asOf:'2026-11-27'};
+  const sectorQuoteAt = scanTime-170000;
   completeImageReport(closedOrder,{...closedStrategy,phase:'连续竞价'},{
-    marketFreshness:'盘中快照',marketAsOf:enteredAt,orderAlternatives:intraAlternatives,tradePoint:buyPoint});
+    marketFreshness:'盘中快照',marketAsOf:enteredAt,orderAlternatives:intraAlternatives,tradePoint:buyPoint,
+    trends:{asOf:refreshedBoard.asOf,sector:refreshedBoard,stock:{code:closedOrder.code}},
+    orderComparison:{...measuredBoard,code:closedOrder.code,basis:'盘中快照',asOf:enteredAt,
+      sectorRecovery:{...recovery,asOfMs:sectorQuoteAt,referenceAsOfMs:sectorQuoteAt},
+      boardParticipation:{sectorCode:board.code,verified:12,stable:9,supportAmountPct:70,asOfMs:scanTime,validUntilMs:scanTime+20000}}});
   assertThat('continuous-session strength without a qualified entry is watch only',
     get('orderAlternatives').textContent.includes('同板块') && get('orderAlternatives').textContent.includes('仅观察') &&
     !get('orderAlternatives').textContent.includes('可复核入场') && get('orderAlternatives').textContent.includes('0.8 个百分点'));
+  const peerPanel = get('orderAlternatives'), peerChecks = peerPanel.querySelector('details');
+  const gapRow = peerPanel.querySelectorAll('.alternative-stock')[1];
+  assertThat('entry conclusion and first failed check precede the closed numeric evidence',
+    peerPanel.querySelector('.alternative-content').firstElementChild.textContent.includes('暂无通过入场核验') &&
+    peerPanel.querySelector('.alternative-next').textContent.includes('同刻量比未通过') &&
+    peerPanel.querySelector('.alternative-next').textContent.includes('五分钟线') && !peerChecks.open &&
+    !peerPanel.textContent.includes(buyPoint.price));
+  assertThat('an empty price range names both limits above the fold even when volume also fails',
+    gapRow.querySelector('.alternative-range').textContent.includes('趋势最低 6.38 元，空间最高 6.37 元') &&
+    gapRow.querySelector('.alternative-next').textContent.includes('观察价区间未通过。当前无合适买价') &&
+    !gapRow.querySelector('.alternative-range').closest('details'));
+  peerChecks.querySelector('summary').click();
+  assertThat('all candidate evidence opens on demand in its own row', peerChecks.open && peerChecks.textContent.includes('0.62 倍') &&
+    peerChecks.textContent.includes('观察价区间') && peerChecks.textContent.includes('6.45 元') && !get('reportEvidence').open);
   const buyPointView = get('orderTradePoint');
   assertThat('watch buy point labels its reference, trigger, linked conditions, timing and invalidation',
     [buyPoint.price,buyPoint.timing,buyPoint.trigger,buyPoint.trend,buyPoint.invalidation,'仅观察'].every(t => buyPointView.textContent.includes(t)));
+  const repairCheck = reportCheck(/板块修复/,'fail');
+  assertThat('sector recovery and current member breadth are both dated', repairCheck && get('orderSector').textContent.includes('降低选股优先级') &&
+    get('orderSector').textContent.includes('9 只企稳'));
+  repairCheck.querySelector('summary').click();
+  Date.now = () => scanTime+10000;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assertThat('older recovery proof expires in both the sector and the open check while fresher breadth remains',
+    reportCheck(/板块修复/,'unknown')?.open && !get('orderSector').textContent.includes('降低选股优先级') &&
+    get('orderSector').textContent.includes('9 只企稳') && get('orderTradePoint').textContent.includes('9.87'));
   Date.now = () => scanTime+30001;
   document.dispatchEvent(new Event('visibilitychange'));
   assertThat('a price expires separately from its original order and alternatives',
     !buyPointView.textContent.includes('9.87') && buyPointView.textContent.includes('已过期') &&
+    !get('orderSector').textContent.includes('9 只企稳') &&
     get('orderAlternatives').querySelector('.alternative-stock') && get('reportTitle').textContent === closedStrategy.decision);
   get('resultBack').click();
   Date.now = () => scanTime;
   completeImageReport(closedOrder,{...closedStrategy,phase:'连续竞价'},{
     marketFreshness:'盘中快照',marketAsOf:enteredAt,tradePoint:{...buyPoint,code:'600099'},orderAlternatives:{...intraAlternatives,status:'live',
-      rows:[{...betterPeer,relation:'otherSector',entryEligible:true}]}});
+      rows:[{...betterPeer,relation:'otherSector',entryEligible:true,entryChecks:[{label:'分时量价',status:'pass'},
+          {label:'观察价区间',status:'pass',detail:'9.11–9.20 元，现价 9.16 元。'},{label:'换入仓位',status:'unknown'}]},
+        {...betterPeer,code:'601001',name:'同行丙',entryEligible:true,entryChecks:[{label:'分时量价',status:'fail'}]}]}});
   assertThat('independently qualified alternative shows its entry status and sector relation while leaving the original shares alone',
     get('orderAlternatives').textContent.includes('其他板块') && get('orderAlternatives').textContent.includes('可复核入场') &&
+    get('orderAlternatives').querySelector('.alternative-conclusion').textContent.includes('1 只可复核入场') &&
+    get('orderAlternatives').querySelectorAll('.alternative-stock')[1].textContent.includes('仅观察') &&
     get('gptReport').querySelector('.decision-quantity').textContent.includes('0 股') &&
     get('orderTradePoint').textContent.includes('买点 · 待核实') && !get('orderTradePoint').textContent.includes('9.87'));
   get('resultBack').click();
@@ -821,7 +866,8 @@ function browserChecks() {
   assertThat('sell keeps the exit instruction next to an independent watchlist',
     get('orderTradePoint').textContent.includes('卖点 · 按条件复核') && get('orderTradePoint').textContent.includes('12.12') &&
     get('reportTitle').textContent === exitStrategy.decision && get('orderAlternatives').textContent.includes('卖出后可观察') &&
-    get('orderAlternatives').textContent.includes(betterPeer.advantage));
+    get('orderAlternatives').textContent.includes(betterPeer.advantage) &&
+    get('orderAlternatives').textContent.includes('仅观察') && !get('orderAlternatives').textContent.includes('可复核入场'));
   Date.now = () => scanTime + 30001;
   document.dispatchEvent(new Event('visibilitychange'));
   assertThat('expired candidate evidence is withdrawn independently of the sell decision',
@@ -1100,6 +1146,8 @@ function browserChecks() {
     get('journalProfit').textContent.includes('尚无可核算') && get('journalRows').children.length === 0);
   performance = {sellFills:3, coveredFills:2, netYuan:-18.50};
   decisions = [3,2].map(id => ({id, code:'000001', side:'卖出', price:10, quantity:200, at:'2026-09-01T07:00:00Z',
+    orderAlternatives:{targetCode:id===3?'000001':'600000',status:'peers',asOf:'2026-08-31',rows:[
+      {code:'600010',name:'示例同行',entryEligible:false,nextCheck:'复核该股自己的量能和买点。'}]},
     tradePoint:{code:id===3?'000001':'600000',side:'卖出',state:'watch',headline:'当时退出待核',price:'当时快照 10.01 元',
       trigger:id===3?'核对原退出计划。':'不应串入的股票'},
     title:'先调整卖出股数', execution:'待核对', summary:'拟卖超过可卖', strategy, actions:['核对股数'], market:'收盘价 10 元',
@@ -1115,6 +1163,8 @@ function browserChecks() {
   assertThat('original order book remains a historical observation in the journal',
     get('journalRows').textContent.includes('委托时盘口') && get('journalRows').textContent.includes('可能排队') &&
     get('journalRows').textContent.includes('当时的卖点判断 · 回顾') && get('journalRows').textContent.includes('当时快照 10.01 元'));
+  assertThat('journal keeps the initial alternative as a dated observation',
+    get('journalRows').textContent.includes('示例同行 600010 · 当时仅观察') && get('journalRows').textContent.includes('当时复核条件　复核该股自己的量能和买点。'));
   assertThat('covered net P&L has scope and evidence', get('journalProfit').textContent.includes('-18.50') &&
     get('journalProfit').textContent.includes('共 3 笔卖出') && get('journalProfit').textContent.includes('2 笔有含费依据'));
   const select = get('journalRows').querySelector('select');
@@ -1126,6 +1176,7 @@ function browserChecks() {
   assertThat('journals page through and can mark partial execution', get('journalRows').children.length === 2 &&
     get('journalMore').hidden && get('journalRows').textContent.includes('收盘价 10 元') &&
     !olderCard.textContent.includes('不应串入的股票') && !olderCard.textContent.includes('当时的卖点判断 · 回顾') &&
+    !olderCard.textContent.includes('首次分析时的备选') &&
     get('journalRows').textContent.includes('生成报告时的量价证据') &&
     get('journalRows').querySelector('.trade-strategy').textContent.includes(strategy.invalidation) &&
     get('journalCoachCard').textContent.includes('逆纪律') &&

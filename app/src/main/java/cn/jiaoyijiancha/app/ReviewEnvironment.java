@@ -91,6 +91,11 @@ final class ReviewEnvironment {
                         if (payoff.has("ratio")) proof.put("payoffRatio",payoff.getDouble("ratio"));
                         if (payoff.has("fiveDayChangePct")) proof.put("fiveDayChangePct",payoff.getDouble("fiveDayChangePct"));
                         proof.put("riskPct",100*(1-payoff.getDouble("stop")/observed.getDouble("last")));
+                        if (payoff.optBoolean("available")) {
+                            proof.put("priceBasis",new JSONObject().put("code",peer).put("asOf",payoff.getString("asOf"))
+                                    .put("entry",payoff.get("entry")).put("ma5",payoff.get("ma5"))
+                                    .put("target",payoff.get("target")).put("stop",payoff.get("stop")));
+                        }
                     }
                     peerQuotes.put(peer,proof);
                     return null;

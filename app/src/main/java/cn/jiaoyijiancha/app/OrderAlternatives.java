@@ -116,8 +116,9 @@ final class OrderAlternatives {
         if (limit <= now) return result;
         if ("rebound".equals(state)) {
             JSONArray stocks = radar.optJSONArray("stocks");
+            JSONArray candidates = new JSONArray();
             Set<String> seen = new HashSet<>();
-            for (int i=0; stocks != null && i<stocks.length() && rows.length()<2; i++) {
+            for (int i=0; stocks != null && i<stocks.length(); i++) {
                 JSONObject stock = stocks.optJSONObject(i);
                 if (stock == null || code.equals(stock.optString("code")) || !ReboundCandidates.leader(radar,stock)) continue;
                 long observed = TradeTiming.timestamp(stock.optString("asOf")), expires = stock.optLong("validUntilMs");
@@ -125,14 +126,24 @@ final class OrderAlternatives {
                 double change = stock.optDouble("changePct"), relative = board == null ? Double.NaN : change-board.optDouble("changePct");
                 if (!PhoneMarket.comparableSnapshot(observed,now,180000) || observed/60000 != quoted/60000 || now >= expires
                         || !(change-original >= 0.009 && relative > 0) || !seen.add(stock.optString("code"))) continue;
-                if (append(rows,stock,stock.optString("sector"),relation(sectorCode(sector,code),stock.optString("sectorCode")),String.format(Locale.ROOT,
-                        "同分钟涨幅较原股高 %.2f 个百分点，较本行业高 %.2f 个百分点。",change-original,relative)))
-                    limit = Math.min(limit, Math.min(expires,observed+180000));
+                JSONObject review = AlternativeEntryChecks.live(stock,PhoneMarket.lastCompletedDay(observed));
+                review.put("validUntilMs",Math.min(expires,observed+180000)).put("asOf",stock.getString("asOf"));
+                append(candidates,stock,stock.optString("sector"),relation(sectorCode(sector,code),stock.optString("sectorCode")),String.format(Locale.ROOT,
+                        "同分钟涨幅较原股高 %.2f 个百分点，较本行业高 %.2f 个百分点。",change-original,relative),review);
+            }
+            // Keep the original radar order among candidates with the same price evidence.
+            for (String priceState : new String[]{"pass","unknown","fail"}) {
+                for (int i=0; i<candidates.length() && rows.length()<2; i++) {
+                    JSONObject row = candidates.getJSONObject(i);
+                    if (!priceState.equals(row.getString("priceState"))) continue;
+                    rows.put(row);
+                    limit = Math.min(limit,row.getLong("validUntilMs"));
+                }
             }
             if (rows.length()>0) return result.put("status","live").put("asOf",radar.getString("asOf")).put("validUntilMs",limit)
-                    .put("reason","大盘反弹，本轮量价已核；换入前按新委托复核。");
+                    .put("reason","大盘反弹，本轮板块和个股相对强度已核。换入前按各股的价格与仓位条件复核。");
         }
-        return watchPeers(result,input,sector,quote,code,limit,now);
+        return watchPeers(result,input,sector,quote,code,state,limit,now);
     }
 
     private static String sectorCode(JSONObject sector,String code) {
@@ -144,7 +155,7 @@ final class OrderAlternatives {
         return own.equals(candidate) ? "sameSector" : "otherSector";
     }
 
-    private static JSONObject watchPeers(JSONObject out,JSONObject input,JSONObject sector,JSONObject quote,String code,long end,long now) throws JSONException {
+    private static JSONObject watchPeers(JSONObject out,JSONObject input,JSONObject sector,JSONObject quote,String code,String marketState,long end,long now) throws JSONException {
         String cutoff=quote.optString("asOf"), day=cutoff.substring(0,10);
         out.put("session","live").put("asOf",cutoff).put("validUntilMs",end);
         String board=sectorCode(sector,code);
@@ -217,8 +228,9 @@ final class OrderAlternatives {
                 for (int i=0;i<missing.size();i++) advantage+=(i==0 ? "" : "、")+missing.get(i);
                 advantage+="待核。";
             }
-            if (append(rows,row,sector.optString("name"),"sameSector",advantage)) {
-                rows.getJSONObject(rows.length()-1).put("entryEligible",false).put("asOf",row.getString("asOf"));
+            JSONObject checks = AlternativeEntryChecks.watch(row,alignedIndustry,vol,marketState,PhoneMarket.lastCompletedDay(stamp));
+            if (append(rows,row,sector.optString("name"),"sameSector",advantage,checks)) {
+                rows.getJSONObject(rows.length()-1).put("asOf",row.getString("asOf"));
                 end=Math.min(end,stamp+180000);
                 if (finite(vol)) end=Math.min(end,row.getLong("volumeUntilMs"));
             }
@@ -269,7 +281,7 @@ final class OrderAlternatives {
             }
             if (!(change-original >= .009 && change-industry >= .009 && ratio >= 2 && risk > 0 && risk <= 12 && bias <= 7.5)) continue;
             append(rows,r,r.optString("sectorName"),relation(ownBoard,r.optString("sectorCode")),String.format(Locale.ROOT,
-                    "收盘涨幅较原股高 %.2f、较行业高 %.2f 个百分点，测算盈亏比 %.2f∶1。",change-original,change-industry,ratio));
+                    "收盘涨幅较原股高 %.2f、较行业高 %.2f 个百分点，测算盈亏比 %.2f∶1。",change-original,change-industry,ratio),AlternativeEntryChecks.close(ratio));
         }
         return rows.length()==0 ? out.put("reason",entries.optInt("pending") > 0 ? "已核样本中暂无符合比较条件的备选，部分收盘数据待补。"
                 : "同日已核样本中，暂无通过入场筛选且涨幅强于原股的备选。")
@@ -299,7 +311,7 @@ final class OrderAlternatives {
             double tv = target.optDouble("annualizedVolatilityPct"), td = target.optDouble("maxDrawdownPct"), tr = target.optDouble("returnPct");
             if (!(v >= 0 && d >= 0 && v <= tv && d <= td && (v < tv || d < td)) || !finite(ret) || !finite(tr)) continue;
             append(rows,r,sector.optString("name"),"sameSector",String.format(Locale.ROOT,
-                    "候选/原股：年化波动 %.2f%%/%.2f%%，最大回撤 %.2f%%/%.2f%%，同期收益 %+.2f%%/%+.2f%%。",v,tv,d,td,ret,tr));
+                    "候选/原股：年化波动 %.2f%%/%.2f%%，最大回撤 %.2f%%/%.2f%%，同期收益 %+.2f%%/%+.2f%%。",v,tv,d,td,ret,tr),AlternativeEntryChecks.history());
         }
         return rows.length()>0;
     }
@@ -314,10 +326,10 @@ final class OrderAlternatives {
 
     private static boolean finite(double value) { return !Double.isInfinite(value) && !Double.isNaN(value); }
 
-    private static boolean append(JSONArray rows,JSONObject row,String sector,String relation,String advantage) throws JSONException {
+    private static boolean append(JSONArray rows,JSONObject row,String sector,String relation,String advantage,JSONObject review) throws JSONException {
         String code=row.optString("code"), name=row.optString("name");
         if (!code.matches("[0-9]{6}") || name.isEmpty() || sector.isEmpty()) return false;
-        rows.put(new JSONObject().put("code",code).put("name",name).put("sector",sector).put("relation",relation).put("advantage",advantage));
+        rows.put(review.put("code",code).put("name",name).put("sector",sector).put("relation",relation).put("advantage",advantage));
         return true;
     }
 }

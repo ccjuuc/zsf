@@ -152,6 +152,7 @@
   let reportExpiryTimer;
   let decisionTimer;
   let currentDecision;
+  let sectorExpiry;
   let marketReturnReport = false;
   let comparisonRefresh = null;
   let comparisonSequence = 0;
@@ -1286,6 +1287,20 @@
         addText(card,'h3',entry.side === '买入' ? '当时的买点判断 · 回顾' : '当时的卖点判断 · 回顾');
         addText(card,'p',[p.headline,p.price,p.trigger].filter(present).join(' · '));
       }
+      const pool = entry.orderAlternatives;
+      if (pool?.targetCode === entry.code && Array.isArray(pool.rows)) {
+        const rows = pool.rows.filter(r => /^\d{6}$/.test(r?.code || '') && r.code !== entry.code && present(r.name)).slice(0,2);
+        if (rows.length || (pool.status === 'none' && present(pool.reason))) {
+          addText(card,'h3','首次分析时的备选 · 回顾');
+          if (present(pool.asOf)) addText(card,'small','比较截至 ' + dateText(pool.asOf));
+          if (!rows.length) addText(card,'p',pool.reason);
+          for (const row of rows) {
+            const status = alternativeAssessment(row,pool.status).eligible ? '当时可复核入场' : '当时仅观察';
+            addText(card,'p',row.name + ' ' + row.code + ' · ' + status);
+            if (present(row.nextCheck)) addText(card,'small','当时复核条件　' + row.nextCheck);
+          }
+        }
+      }
       [['大盘推演',entry.marketOutlook],['买卖参考点',entry.priceLevels],['次日预案',entry.nextDayPlan]].forEach(function (pair) {
         if (present(pair[1])) addText(card, 'p', pair[0] + '　' + pair[1]);
       });
@@ -1718,6 +1733,8 @@
   function clearAnalysis() {
     submittedOrder = null;
     comparisonRefresh = null;
+    clearTimeout(sectorExpiry?.timer);
+    sectorExpiry = null;
     clearTimeout(decisionTimer);
     clearTimeout(reportExpiryTimer);
     currentDecision = null;
@@ -2076,13 +2093,15 @@
       .find(s => s.length <= 80 && /复核|重新核对|再核对|等到|下一/.test(s)) || '';
   }
 
-  function showChecks(parent, checks, expired) {
+  function showChecks(parent, checks, expired, existingBox) {
     const names = {fail:'未通过',unknown:'待核实',pass:'通过'};
     const rows = checks.map(row => expired ? {...row,status:'unknown',detail:'本轮判断已过期，请在新报告中复核。'} : row);
     const priority = {fail:0,unknown:1,pass:2};
     rows.sort((a,b) => priority[a.status] - priority[b.status]);
     const counts = Object.keys(names).map(key => names[key] + ' ' + rows.filter(row => row.status === key).length);
-    const box = document.createElement('section');
+    const opened = new Set(Array.from(existingBox?.querySelectorAll('details[open]') || [], item => item.dataset.label));
+    const box = existingBox || document.createElement('section');
+    box.replaceChildren();
     box.id = 'reportChecks';
     addText(box,'h3','检查项汇总');
     addText(box,'p',counts.join(' · ')).className = 'checks-count';
@@ -2091,6 +2110,8 @@
     for (const row of rows) {
       const item = document.createElement('details');
       item.className = 'check-row';
+      item.dataset.label = row.label;
+      item.open = opened.has(row.label);
       item.dataset.status = row.status;
       const label = document.createElement('summary');
       const name = addText(label,'span',row.label);
@@ -2102,7 +2123,7 @@
       grid.appendChild(item);
     }
     box.appendChild(grid);
-    parent.appendChild(box);
+    if (!existingBox) parent.appendChild(box);
   }
 
   function expireOrderAlternatives() {
@@ -2114,6 +2135,52 @@
     addText(content, 'p', '备选依据已过期，请用最新行情复核。');
     const link = panel.querySelector('button');
     if (link) link.hidden = false;
+  }
+
+  function alternativeAssessment(row, status) {
+    const source = Array.isArray(row.entryChecks) ? row.entryChecks : [];
+    const checks = source.filter(check => present(check?.label) && ['pass','fail','unknown'].includes(check.status));
+    const range = checks.find(check => check.label === '观察价区间' && check.status !== 'unknown' && present(check.detail));
+    const failed = checks.find(check => check.status === 'fail' && check.priority === 'blocking') || checks.find(check => check.status === 'fail');
+    const eligible = status === 'live' && row.entryEligible === true && !failed && range?.status === 'pass';
+    return {checks,range,failed,eligible};
+  }
+
+  function showAlternativeRow(content, row, status) {
+    const statusNames = {pass:'通过',fail:'未通过',unknown:'待核'};
+    const {checks,range,failed,eligible} = alternativeAssessment(row,status);
+    const item = document.createElement('div');
+    item.className = 'alternative-stock';
+    const use = eligible ? '可复核入场' : '仅观察';
+    addText(item,'strong',row.name + ' ' + row.code + ' · ' + use);
+    const relation = {sameSector:'同板块',otherSector:'其他板块'}[row.relation] || '与原股的板块关系待核';
+    addText(item,'small',row.sector + ' · ' + relation).className = 'alternative-sector';
+    const firstLine = shortReportText(row.advantage);
+    if (firstLine) addText(item,'p',firstLine);
+    if (range) addText(item,'p','观察价 · ' + (shortReportText(range.detail) || range.detail)).className = 'alternative-range';
+    const blocker = failed || (!eligible && checks.find(check => check.status === 'unknown'));
+    const fallback = {
+      peers:'先核对该股当前的趋势、成交量和买价。',
+      watchPeers:'等该股与板块的趋势、量能和买价确认。',
+      close:'下个交易时段重新核对该股的量价。',
+      live:'使用该股自己的限价和仓位复核新买单。'
+    };
+    const next = present(row.nextCheck) ? row.nextCheck : fallback[status];
+    const focus = blocker ? blocker.label + statusNames[blocker.status] + '。' : '';
+    addText(item,'p',focus + next).className = 'alternative-next';
+    if (checks.length || firstLine !== row.advantage) {
+      const details = document.createElement('details');
+      details.className = 'alternative-checks';
+      addText(details,'summary',checks.length ? '查看 ' + checks.length + ' 项核验依据' : '查看比较依据');
+      if (firstLine !== row.advantage) addText(details,'p',row.advantage);
+      for (const check of checks) {
+        const line = addText(details,'p',check.label + ' · ' + statusNames[check.status]);
+        if (present(check.detail)) addText(line,'span','　' + check.detail);
+      }
+      item.appendChild(details);
+    }
+    content.appendChild(item);
+    return eligible;
   }
 
   function showOrderAlternatives(parent, data, order, expired, rotation, existingPanel) {
@@ -2139,23 +2206,21 @@
     const valid = checked && Number.isSafeInteger(pool.validUntilMs) && delay > 0 && (historical || delay <= 180000);
     const seen = new Set([order.code]);
     let count = 0;
+    let eligible = 0;
     if (!expired && valid && present(pool.asOf) && Array.isArray(pool.rows)) {
       for (const row of pool.rows) {
         if (!row || typeof row.code !== 'string' || !/^\d{6}$/.test(row.code) ||
             seen.has(row.code) || ![row.name, row.sector, row.advantage].every(present)) continue;
         seen.add(row.code);
-        const item = document.createElement('div');
-        item.className = 'alternative-stock';
-        const use = live && row.entryEligible !== false ? '可复核入场' : '仅观察';
-        addText(item, 'strong', row.name + ' ' + row.code + ' · ' + use);
-        const relation = {sameSector:'同板块',otherSector:'其他板块'}[row.relation] || '与原股的板块关系待核';
-        addText(item, 'small', row.sector + ' · ' + relation);
-        addText(item, 'p', row.advantage);
-        content.appendChild(item);
+        if (showAlternativeRow(content,row,pool.status)) eligible++;
         if (++count === 2) break;
       }
     }
     if (count) {
+      const summary = document.createElement('p');
+      summary.className = 'alternative-conclusion';
+      summary.textContent = eligible ? '本轮有 ' + eligible + ' 只可复核入场' : '本轮暂无通过入场核验的备选';
+      content.prepend(summary);
       const basis = peers ? '同业历史风险比较' : close ? '收盘观察' : watch ? '盘中同期比较' : '盘中同分钟比较';
       addText(content, 'small', basis + ' · ' + dateText(pool.asOf)).className = 'alternative-stamp';
       if (watch && present(pool.reason)) addText(content,'small',shortReportText(pool.reason) || pool.reason).className = 'alternative-stamp';
@@ -2220,26 +2285,33 @@
     }
   };
 
-  function showOrderSector(parent,meta,order,checks,expired) {
+  function expireOrderSector() {
+    if (sectorExpiry && Date.now() >= sectorExpiry.until && sectorExpiry.panel === id('orderSector')) sectorExpiry.paint(true);
+  }
+
+  function showOrderSector(parent,data,order,checks,expired) {
     const panel = document.createElement('section');
     panel.id = 'orderSector';
-    const knownStock = /^\d{6}$/.test(order.code || '');
-    const trends = knownStock && meta.trends?.stock?.code === order.code ? meta.trends.sector : null;
-    const compared = knownStock && meta.orderComparison?.code === order.code ? meta.orderComparison : null;
-    const hasCode = code => typeof code === 'string' && /^BK\d{4,6}$/.test(code);
-    const conflict = hasCode(trends?.code) && hasCode(compared?.sectorCode) && trends.code !== compared.sectorCode;
-    const name = !conflict && ((hasCode(trends?.code) && trends.name) || (hasCode(compared?.sectorCode) && compared.sectorName));
-    addText(panel,'h3',present(name) ? '所属板块 · ' + name : '所属板块');
     parent.appendChild(panel);
-    if (expired) { addText(panel,'p','本次行情已过期，板块趋势待复核。'); return; }
-    if (conflict) { addText(panel,'p','行业代码未对齐，板块趋势与修复强弱待核。'); return; }
-    const status = hasCode(trends?.code) && checks.find(row => row.label === '板块五日趋势')?.status;
-    const trendText = status === 'pass' ? '五日趋势通过，可继续比较同行。' : status === 'fail' ?
-      '五日趋势未通过，先等板块企稳。' : '五日趋势待核，暂无法判断板块是否企稳。';
-    addText(panel,'p',trendText);
-    const repair = hasCode(compared?.sectorCode) && checks.find(row => row.label === '板块修复加分项');
-    const repairText = repair && repair.status !== 'unknown' ? repair.detail.replace('只影响候选排序。','') : '缺少同期可比数据。';
-    addText(panel,'small','相对大盘修复 · ' + repairText).className = 'alternative-stamp';
+    function paint(refresh = false) {
+      clearTimeout(sectorExpiry?.timer);
+      sectorExpiry = null;
+      const now = Date.now();
+      if (refresh) {
+        checks = window.ReportChecks.forReport(data,order);
+        const grid = id('reportChecks');
+        if (grid?.parentNode === parent) showChecks(parent,checks,expired,grid);
+      }
+      const assessment = window.ReportChecks.sectorAssessment(data.meta,order,checks,expired,now);
+      panel.replaceChildren();
+      addText(panel,'h3',present(assessment.name) ? '所属板块 · ' + assessment.name : '所属板块');
+      addText(panel,'p',assessment.summary);
+      if (present(assessment.detail)) addText(panel,'small',assessment.detail).className = 'alternative-stamp';
+      const delay = assessment.validUntilMs - now;
+      if (Number.isSafeInteger(assessment.validUntilMs) && delay > 0 && delay < 2147483647)
+        sectorExpiry = {until:assessment.validUntilMs,panel,paint,timer:setTimeout(expireOrderSector,delay + 1)};
+    }
+    paint();
   }
 
   function expireTradePoint() {
@@ -2342,7 +2414,7 @@
       nextReview(actions[0]) || '核实委托条件后，再评估这笔交易。';
     addText(decision,'p','下次复核 · ' + next).className = 'decision-next';
     sections.appendChild(decision);
-    if (meta.screenshotReview && order.side === '买入') showOrderSector(sections,meta,order,checks,expired);
+    if (meta.screenshotReview && order.side === '买入') showOrderSector(sections,data,order,checks,expired);
     if (meta.screenshotReview || hasPoint) showTradePoint(sections,meta,order,blocked,expired);
     if (meta.screenshotReview && (meta.orderAlternatives || !rotation)) showOrderAlternatives(sections,data,order,expired,rotation);
     else if (rotation && !expired) showRotation(sections,rotation,false);
@@ -2353,6 +2425,7 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && currentDecision && Date.now() >= currentDecision.until) currentDecision.expire();
     if (!document.hidden) expireOrderAlternatives();
+    if (!document.hidden) expireOrderSector();
     if (!document.hidden) expireTradePoint();
   });
 
@@ -2855,6 +2928,7 @@
       goTo('result', true);
       if (currentDecision && Date.now() >= currentDecision.until) currentDecision.expire();
       expireOrderAlternatives();
+      expireOrderSector();
       expireTradePoint();
       refreshUpdatedComparison();
       return true;

@@ -312,6 +312,7 @@ final class ActivityScreen {
         JSONObject levels = ScreenerPayoff.levels(verified, entry, previous, quoteMs, now);
         if (levels == null) return null;
         JSONObject payoff = ScreenerPayoff.fromLevels(levels, entry, Double.NaN);
+        payoff.put("code",symbol.substring(2));
         if (!PhoneMarket.iso(now).startsWith(PhoneMarket.lastCompletedDay(now)))
             payoff.put("fiveDayChangePct", (entry / rows[rows.length-5].close.doubleValue() - 1) * 100);
         return payoff;

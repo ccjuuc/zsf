@@ -119,6 +119,68 @@
     return row('可卖股数',mark(quantity <= sellableShares),'拟卖 ' + quantity + ' 股，当前可卖 ' + sellableShares + ' 股。',sellableShares + ' 股');
   }
 
+  function sectorRepairBasis(meta, comparison, daily, now) {
+    const r = comparison?.sectorRecovery, benchmark = comparison?.benchmarkCode;
+    const name = benchmark === '000300' ? '沪深300' : benchmark === '399317' ? '国证A指' : '';
+    if (!name || r?.available !== true || r.subjectCode !== comparison.sectorCode ||
+        r.referenceCode !== benchmark || r.marketCode !== benchmark ||
+        !Number.isSafeInteger(r.asOfMs) || !Number.isSafeInteger(r.referenceAsOfMs)) return null;
+    const from = Math.min(r.asOfMs,r.referenceAsOfMs), to = Math.max(r.asOfMs,r.referenceAsOfMs);
+    const cutoff = stamp(comparison.asOf);
+    if (from <= 0 || to > now || to - from >= 180000 || !finite(cutoff) || cutoff > now) return null;
+    if (comparison.basis === '已完成收盘' && from === to && cutoff === from && cutoff === stamp(daily + 'T15:00:00+08:00'))
+      return {at:from, name, close:true};
+    if (comparison.basis === '盘中快照' && Math.abs(cutoff - from) < 180000 && Math.abs(stamp(meta.marketAsOf) - from) < 180000 && now < from + 180000)
+      return {at:from, name, until:from + 180000};
+    return null;
+  }
+
+  function sectorAssessment(meta, order, checks, expired, now = Date.now()) {
+    const boardId = code => typeof code === 'string' && /^BK\d{4,6}$/.test(code);
+    const code = order?.code;
+    const trends = digits(code) && meta.trends?.stock?.code === code ? meta.trends : null;
+    const trend = trends?.sector;
+    const comparison = digits(code) && meta.orderComparison?.code === code ? meta.orderComparison : null;
+    const trendCode = boardId(trend?.code) ? trend.code : '';
+    const comparedCode = boardId(comparison?.sectorCode) ? comparison.sectorCode : '';
+    if (trendCode && comparedCode && trendCode !== comparedCode)
+      return {name:'',summary:'行业代码未对齐，板块趋势与修复强弱待核。'};
+    const name = (trendCode && text(trend.name)) || (comparedCode && text(comparison.sectorName));
+    if (expired) return {name,summary:'本次行情已过期，板块趋势待复核。'};
+    const get = label => checks.find(item => item.label === label);
+    const trendState = trendCode && get('板块五日趋势')?.status;
+    const quoted = stamp(meta.marketAsOf);
+    const deadlines = [], details = [];
+    const basis = comparedCode && sectorRepairBasis(meta,comparison,trends?.asOf,now);
+    const repair = get('板块修复加分项'), repairState = basis && repair?.status;
+    if (repairState === 'pass' || repairState === 'fail') {
+      const at = new Date(basis.at + 8 * 3600000).toISOString().slice(5,16).replace('T',' ');
+      details.push(at + (basis.close ? ' 收盘' : '') + ' · 对比' + basis.name + '，' + repair.detail.replace('只影响候选排序。',''));
+      if (basis.until) deadlines.push(basis.until);
+    }
+    const sample = comparison?.boardParticipation;
+    const broad = comparedCode && sample?.sectorCode === comparedCode && Number.isSafeInteger(sample.asOfMs) &&
+      Number.isSafeInteger(sample.validUntilMs) && sample.asOfMs <= now && now < sample.validUntilMs &&
+      sample.validUntilMs <= sample.asOfMs + 180000 && Math.abs(sample.asOfMs - quoted) < 180000 &&
+      Number.isSafeInteger(sample.stable) && Number.isSafeInteger(sample.verified) &&
+      sample.stable > 0 && sample.stable <= sample.verified && finite(sample.supportAmountPct) &&
+      sample.supportAmountPct > 50 && sample.supportAmountPct <= 100;
+    if (broad) {
+      details.push('已核 ' + sample.verified + ' 只成分股，' + sample.stable + ' 只企稳，合计占样本成交额 ' + number(sample.supportAmountPct) + '%。');
+      deadlines.push(sample.validUntilMs);
+    }
+    let summary;
+    if (get('大盘风险')?.status === 'fail') summary = '大盘走弱，暂停新增仓位。';
+    else if (trendState === 'fail') summary = '五日趋势未通过，先等板块企稳。';
+    else if (trendState !== 'pass') summary = '五日趋势待核，暂无法判断板块方向。';
+    else if (repairState === 'fail') summary = '五日趋势通过，本轮反弹修复未达标，降低选股优先级。';
+    else if (broad) summary = '五日趋势通过，成分股企稳已有成交支持，可优先比较同行。';
+    else if (repairState === 'pass') summary = '五日趋势通过，反弹修复领先，仍需核对成分股是否普遍企稳。';
+    else summary = '五日趋势通过，相对大盘的反弹力度待核。';
+    if (!details.length && (trendState === 'pass' || trendState === 'fail')) details.push('五日趋势截至 ' + trends.asOf + ' 收盘。');
+    return {name,summary,detail:details.join(' '),validUntilMs:deadlines.length ? Math.min(...deadlines) : undefined};
+  }
+
   function forReport(data, ticket = {}) {
     const meta = data?.meta || {}, strategy = data?.advice?.strategy || {};
     const image = meta.screenshotReview === true ? meta.imageOrder : null;
@@ -136,9 +198,13 @@
     const compared = meta.orderComparison?.code === code ? meta.orderComparison : null;
     rows.push(...trendRows(meta.trends,code,compared?.sectorCode));
     if (compared && strategy.expired !== true) {
-      const sector = recoveryRow('板块修复加分项',compared.sectorRecovery,compared.sectorCode,compared.benchmarkCode);
       const groupPair = compared.sectorRecovery, stockPair = compared.stockRecovery;
-      const matched = groupPair?.available && groupPair.peakDate && groupPair.peakDate === stockPair?.peakDate &&
+      const trendBoard = meta.trends?.stock?.code === code ? meta.trends.sector?.code : '';
+      const conflict = /^BK\d{4,6}$/.test(trendBoard) && trendBoard !== compared.sectorCode;
+      const basis = !conflict && sectorRepairBasis(meta,compared,meta.trends?.asOf,Date.now());
+      const sector = groupPair?.available && !basis ? row('板块修复加分项','unknown',conflict ? '本股的行业代码待核对。' : '板块与参照指数的比较时点待核。') :
+        recoveryRow('板块修复加分项',groupPair,compared.sectorCode,compared.benchmarkCode);
+      const matched = basis && groupPair?.available && groupPair.peakDate && groupPair.peakDate === stockPair?.peakDate &&
         groupPair.troughDate && groupPair.troughDate === stockPair?.troughDate && groupPair.asOfMs === stockPair?.referenceAsOfMs;
       const stock = stockPair?.available && !matched ? row('个股修复加分项','unknown','个股与板块缺少同一回撤和反弹窗口。')
         : recoveryRow('个股修复加分项',stockPair,code,compared.sectorCode);
@@ -156,5 +222,5 @@
     return rows;
   }
 
-  window.ReportChecks = {forReport};
+  window.ReportChecks = {forReport,sectorAssessment};
 })();

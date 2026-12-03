@@ -42,7 +42,7 @@ final class ScreenerPayoff {
         if (response != null && !url(symbol).isEmpty()) history = symbol.startsWith("bj")
                 ? TrendContext.east(response, "0." + symbol.substring(2), "") : TrendContext.tencent(response, symbol, true);
         JSONObject out = fromLevels(levels(history, last, previousClose, quoteMs, nowMs), entry, planTarget);
-        if (history != null) out.put("feedConfirmed", true);
+        if (history != null) out.put("feedConfirmed", true).put("code",symbol.substring(2));
         return out;
     }
 
@@ -73,7 +73,7 @@ final class ScreenerPayoff {
         }
         Calendar day = Calendar.getInstance(CN);
         day.setTimeInMillis(TrendContext.parse(expected, "yyyy-MM-dd"));
-        BigDecimal high20 = null, low5 = null;
+        BigDecimal high20 = null, low5 = null, closeSum5 = BigDecimal.ZERO;
         String from = "";
         for (int offset = 0; offset < 20; offset++) {
             JSONArray row = h.bars.optJSONArray(end - offset);
@@ -88,7 +88,10 @@ final class ScreenerPayoff {
             if (offset == (closed ? 1 : 0) && !TrendContext.samePrice(close, BigDecimal.valueOf(previousClose))) return null;
             if (closed && offset == 0 && !TrendContext.samePrice(close, BigDecimal.valueOf(last))) return null;
             high20 = high20 == null ? high : high20.max(high);
-            if (offset < 5) low5 = low5 == null ? low : low5.min(low);
+            if (offset < 5) {
+                low5 = low5 == null ? low : low5.min(low);
+                closeSum5 = closeSum5.add(close);
+            }
             from = date;
             previousSession(day);
         }
@@ -105,6 +108,7 @@ final class ScreenerPayoff {
             high60 = high60.max(high);
         }
         JSONObject out = new JSONObject().put("high20", high20.doubleValue()).put("low5", low5.doubleValue())
+                .put("ma5",closeSum5.divide(BigDecimal.valueOf(5)).stripTrailingZeros().toPlainString())
                 .put("from", from).put("asOf", expected).put("source", h.source);
         if (high60.compareTo(high20) > 0) out.put("high60", high60.doubleValue());
         JSONObject quant = QuantFormulas.evaluate(h.bars, end);
@@ -122,6 +126,7 @@ final class ScreenerPayoff {
             return unavailable(out, "连续20日的前复权量价或报价对照不足。");
         }
         out.put("from", levels.optString("from")).put("asOf", levels.optString("asOf")).put("source", levels.optString("source"));
+        if (levels.has("ma5")) out.put("ma5",levels.get("ma5"));
         if (levels.has("quant")) out.put("quant", levels.getJSONObject("quant"));
         if (!positive(entry)) return unavailable(out, "入场价待确认。");
         BigDecimal e = BigDecimal.valueOf(entry), t = BigDecimal.valueOf(levels.getDouble("high20"));

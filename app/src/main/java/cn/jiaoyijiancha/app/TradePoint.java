@@ -64,7 +64,7 @@ final class TradePoint {
         return "限价".equals(order.optString("type")) && price(order,"price") != null && !payoff.optBoolean("observationOnly");
     }
 
-    private static final class BuyRange {
+    static final class BuyRange {
         final BigDecimal minimum, maximum;
         final String description;
         BuyRange(BigDecimal minimum, BigDecimal maximum, String description) {
@@ -77,11 +77,17 @@ final class TradePoint {
     }
 
     private static BuyRange buyRange(JSONObject payoff, JSONObject stock, JSONObject order) {
-        BigDecimal target = price(payoff,"target"), stop = price(payoff,"stop"), ma5 = price(stock,"ma5");
-        if (!payoff.optBoolean("available") || stop == null || target == null || ma5 == null) return null;
+        if (!payoff.optBoolean("available")) return null;
+        return buyRange(price(payoff,"target"), price(payoff,"stop"), price(stock,"ma5"),
+                controlled(order,payoff) ? price(order,"price") : null);
+    }
+
+    static BuyRange buyRange(BigDecimal target, BigDecimal stop, BigDecimal ma5, BigDecimal limit) {
+        if (target == null || stop == null || ma5 == null || target.signum() <= 0 || stop.signum() <= 0
+                || ma5.signum() <= 0 || (limit != null && limit.signum() <= 0)) return null;
         BigDecimal minimum = ma5.max(stop).setScale(2,RoundingMode.DOWN).add(new BigDecimal("0.01"));
         BigDecimal cap = target.add(stop.multiply(BigDecimal.valueOf(2))).divide(BigDecimal.valueOf(3),2,RoundingMode.DOWN);
-        if (controlled(order,payoff)) cap = cap.min(price(order,"price")).setScale(2,RoundingMode.DOWN);
+        if (limit != null) cap = cap.min(limit).setScale(2,RoundingMode.DOWN);
         return new BuyRange(minimum,cap,yuan(minimum) + " 至 " + yuan(cap) + "（五日线 " + yuan(ma5) + "，目标 " + yuan(target)
                 + "，风险参考 " + yuan(stop) + "，保留至少 2∶1 空间）。");
     }

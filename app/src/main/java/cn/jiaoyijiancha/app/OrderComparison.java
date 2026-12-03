@@ -126,6 +126,26 @@ final class OrderComparison {
         return null;
     }
 
+    private static void addSectorParticipation(JSONObject out, JSONObject radar, long quoteAt) throws JSONException {
+        if (radar == null || radar.optBoolean("expired") || quoteAt <= 0) return;
+        JSONArray groups = radar.optJSONArray("sectors");
+        String board = out.optString("sectorCode");
+        long at = TradeTiming.timestamp(radar.optString("asOf"));
+        long later = Math.max(quoteAt,at);
+        if (!PhoneMarket.comparableSnapshot(Math.min(quoteAt,at),later,180000)) return;
+        for (int i = 0; groups != null && i < groups.length(); i++) {
+            JSONObject group = groups.optJSONObject(i);
+            if (group == null || !board.equals(group.optString("code")) || !ReboundCandidates.sector(radar,group)) continue;
+            long until = Math.min(group.optLong("validUntilMs"),radar.optLong("validUntilMs"));
+            if (until <= later) continue;
+            JSONObject sample = group.getJSONObject("participation");
+            out.put("boardParticipation", new JSONObject().put("sectorCode",board).put("asOfMs",at).put("validUntilMs",until)
+                    .put("verified",sample.getInt("verified")).put("stable",sample.getInt("stable"))
+                    .put("supportAmountPct",sample.getDouble("supportAmountPct")));
+            return;
+        }
+    }
+
     static JSONObject assemble(String code, JSONObject trends, JSONObject quote, JSONObject minute, JSONObject radar) throws JSONException {
         JSONObject own = trends == null ? null : trends.optJSONObject("orderRecovery");
         JSONObject candidate = radar(code,radar);
@@ -149,6 +169,7 @@ final class OrderComparison {
             out.put("turnoverPct",quote.getDouble("turnoverPct")).put("turnoverAsOf",quote.optString("asOf"));
         JSONObject bar = minute == null || !code.equals(minute.optString("forStockCode")) ? null : minute.optJSONObject("stock");
         long quoteAt = quote==null || !code.equals(quote.optString("code")) || !quote.optBoolean("usableForReview") ? -1 : TradeTiming.timestamp(quote.optString("asOf"));
+        addSectorParticipation(out,radar,quoteAt);
         long barAt = bar==null ? -1 : TrendContext.parse(bar.optString("asOf"),"yyyy-MM-dd HH:mm");
         if (barAt > 0 && quoteAt >= barAt && quoteAt-barAt < 7*60000 && bar.optBoolean("available")
                 && bar.optInt("referenceSessions") >= 3 && bar.optInt("referenceSessions") <= 4 && bar.optDouble("slotVolumeRatio") >= 0)

@@ -39,6 +39,18 @@ public final class OrderComparisonChecks {
         check(Math.abs(reviewed.getJSONObject("stockRecovery").getJSONObject("subject").getDouble("recoveredPct")-50)<1e-7
                 && Math.abs(reviewed.getJSONObject("sectorRecovery").getJSONObject("subject").getDouble("recoveredPct")-83.333333)<.0001,"same market anchors for all three layers");
         check(reviewed.has("turnoverPct") && reviewed.getDouble("turnoverPct")==0 && reviewed.getDouble("volumeRatio")==1.42,"observed zero turnover is distinct from missing; complete slot ratio preserved");
+        JSONObject rebound=MarketAlertChecks.reboundLeader(AT);
+        JSONObject qualifiedBoard=rebound.getJSONArray("sectors").getJSONObject(0);
+        qualifiedBoard.put("validUntilMs", AT+90000);
+        JSONObject participation=OrderComparison.assemble(CODE,trends,quote,minutes,rebound).getJSONObject("boardParticipation");
+        check(BOARD.equals(participation.getString("sectorCode")) && participation.getLong("validUntilMs")==AT+90000
+                && participation.getInt("stable")<=participation.getInt("verified") && participation.getDouble("supportAmountPct")>50,
+                "a stock outside the radar list can still have exact verified industry participation");
+        qualifiedBoard.put("validUntilMs",AT);
+        check(!OrderComparison.assemble(CODE,trends,quote,minutes,rebound).has("boardParticipation"),"expired sector evidence cannot support a stock");
+        qualifiedBoard.put("validUntilMs",AT+90000);
+        qualifiedBoard.getJSONObject("participation").put("sectorCode","BK0812");
+        check(!OrderComparison.assemble(CODE,trends,quote,minutes,rebound).has("boardParticipation"),"other sector must not supply breadth");
         JSONObject wire=ModelEvidence.orderComparison(reviewed,true),small=ModelEvidence.orderComparison(reviewed,false);
         check(wire.getJSONObject("stockRecovery").getJSONObject("subject").has("peak") && !small.getJSONObject("stockRecovery").getJSONObject("subject").has("peak"),"PC can recompute from actual prices; GPT receives compact metrics");
         JSONArray[] flatRows=rows(0);

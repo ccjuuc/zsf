@@ -556,8 +556,12 @@ details[open] > #manualToggle::after {
 #orderAlternatives h3 { margin: 0 0 5px; }
 #orderAlternatives p { margin: 3px 0; }
 .alternative-stock { margin: 8px 0; }
-.alternative-stock small { margin-left: 8px; }
-.alternative-stock small, .alternative-stamp { color: var(--muted); }
+.alternative-conclusion { font-weight: 700; color: var(--ink); }
+.alternative-sector { margin-left: 8px; }
+.alternative-sector, .alternative-stamp, .alternative-checks span { color: var(--muted); }
+.alternative-next { font-weight: 600; }
+.alternative-checks { font-size: 13px; }
+.alternative-checks > summary { cursor: pointer; padding: 6px 0; color: var(--accent); }
 .alternative-stamp { display: block; }
 #orderAlternatives .note-link { margin-top: 4px; }
 
